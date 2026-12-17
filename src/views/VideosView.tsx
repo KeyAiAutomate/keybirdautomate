@@ -6,7 +6,8 @@ import { WALKTHROUGHS, type Walkthrough } from '@/data/videos'
 /**
  * VideosView - /videos: recorded GoHighLevel walkthroughs.
  *
- * The videos play from YouTube (unlisted) through the IFrame Player API. Each
+ * A video plays from YouTube (unlisted) through the IFrame Player API, or from
+ * a file the site serves when it has `src`. Each
  * has a chapter list beside it: a click jumps to that moment and plays, and
  * the chapter being played is highlighted. Starting one video pauses the
  * other. Uses the case-study frame and type (case-study.css);
@@ -81,26 +82,58 @@ function VideoBlock({ v, index }: { v: Walkthrough; index: number }) {
       setActive(i)
     }
 
-    void loadYouTube().then((YT) => {
+    const onPlaying = (p: YTPlayer) => {
+      // Only one video plays at a time.
+      players.forEach((other) => {
+        if (other !== p) other.pauseVideo()
+      })
+      timer = window.setInterval(tick, 500)
+    }
+
+    // A video file served by the site: wrap the <video> element in the same
+    // small interface as the YouTube player so chapters work the same way.
+    if (v.src && mount.current) {
+      const el = document.createElement('video')
+      el.src = v.src
+      if (v.poster) el.poster = v.poster
+      el.controls = true
+      el.playsInline = true
+      el.preload = 'metadata'
+      const p: YTPlayer = {
+        getCurrentTime: () => el.currentTime,
+        seekTo: (t) => {
+          el.currentTime = t
+        },
+        playVideo: () => void el.play().catch(() => {}),
+        pauseVideo: () => el.pause(),
+        destroy: () => {
+          el.pause()
+          el.remove()
+        },
+      }
+      el.addEventListener('play', () => {
+        window.clearInterval(timer)
+        onPlaying(p)
+      })
+      el.addEventListener('pause', () => window.clearInterval(timer))
+      el.addEventListener('seeked', tick)
+      mount.current.appendChild(el)
+      player.current = p
+      players.add(p)
+    } else void loadYouTube().then((YT) => {
       if (cancelled || !mount.current) return
       // YouTube replaces the element it is given with its iframe, so hand it a
       // child React does not manage.
       const slot = document.createElement('div')
       mount.current.appendChild(slot)
       const p = new YT.Player(slot, {
-        videoId: v.youtubeId,
+        videoId: v.youtubeId ?? '',
         host: 'https://www.youtube-nocookie.com',
         playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
         events: {
           onStateChange: (e) => {
             window.clearInterval(timer)
-            if (e.data === YT.PlayerState.PLAYING) {
-              // Only one video plays at a time.
-              players.forEach((other) => {
-                if (other !== p) other.pauseVideo()
-              })
-              timer = window.setInterval(tick, 500)
-            }
+            if (e.data === YT.PlayerState.PLAYING) onPlaying(p)
             tick()
           },
         },

@@ -1,7 +1,10 @@
 /**
  * Video walkthroughs for /videos.
  *
- * The videos are unlisted on YouTube: `youtubeId` is the part after youtu.be/.
+ * Each video plays either from YouTube (`youtubeId`: the part after youtu.be/)
+ * or from a file in public/video/ (`src`). The Oakridge walkthrough is served
+ * by the site: YouTube removed it because the test lead's email and phone are
+ * on screen.
  * Chapter times are in seconds and come from
  * each video's subtitle file in "GHL Trial Proof/10-Looms/": if a video is
  * re-cut, re-read its .srt and update the times here.
@@ -14,7 +17,8 @@ export type Walkthrough = {
   id: string
   title: string
   length: string
-  youtubeId: string
+  youtubeId?: string
+  src?: string
   poster?: string
   summary: string
   chapters: Chapter[]
@@ -26,7 +30,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
     id: 'lead-follow-up',
     title: 'Lead follow-up system for a real estate business',
     length: '6 min 25 s',
-    youtubeId: '-4VM4ZayIDI',
+    src: '/video/oakridge-walkthrough.mp4',
     summary:
       'Oakridge Realty’s broker-owner is out at showings all day, so online leads waited hours for a reply. I built a GoHighLevel system that replies to every lead within seconds, alerts the team, follows up until the lead books, sends reminders before the call and asks for a review after the deal closes. In the video, I go through the whole system as a new lead, Maria Santos.',
     chapters: [
