@@ -32,8 +32,10 @@
      scroll frame on a phone GPU. */
   .tabbar {
     position: fixed;
-    left: 14px;
-    right: 14px;
+    /* Phone-width at most: on a tablet or a narrow window it stays a compact
+       bar in the middle instead of stretching edge to edge. */
+    left: max(14px, calc(50% - 240px));
+    right: max(14px, calc(50% - 240px));
     bottom: calc(14px + env(safe-area-inset-bottom, 0px));
     z-index: 60;
     display: grid;
@@ -110,6 +112,67 @@
   }
   .tabbar__tab--primary[aria-current='page'] .tabbar__fab { background: var(--orange-hover); }
   .tabbar__tab--primary:active .tabbar__fab { transform: scale(0.92); transition-duration: 100ms; }
+
+  /* Menu: a tab-shaped button that opens the sheet of every page. */
+  .tabbar__more {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: inherit; /* size and weight come from .tabbar__tab */
+    cursor: pointer;
+  }
+  .tabbar__more[data-current],
+  .tabbar__more[aria-expanded='true'] { color: var(--navy); }
+  .tabbar__more[data-current] svg { color: var(--orange-ink); }
+
+  /* The sheet rises out of the bar's right end. */
+  .tabbar__sheet {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 10px);
+    width: min(280px, 100%);
+    max-height: calc(100dvh - 120px - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    padding: 8px;
+    border-radius: 22px;
+    background: var(--paper);
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      0 24px 50px -18px rgba(6, 12, 26, 0.45);
+    transform-origin: bottom right;
+    animation: tabbar-sheet-in 200ms var(--ease-out);
+  }
+  .tabbar__sheet[hidden] { display: none; }
+  @keyframes tabbar-sheet-in {
+    from { opacity: 0; transform: translateY(6px) scale(0.96); }
+  }
+  .tabbar__sheet-title {
+    margin: 4px 12px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .tabbar__sheet ul { margin: 0; padding: 0; list-style: none; }
+  .tabbar__link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 46px;
+    padding: 0 12px;
+    border-radius: 14px;
+    color: var(--navy);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 100ms var(--ease-out);
+  }
+  .tabbar__link svg { color: var(--muted); }
+  .tabbar__link:active { background: var(--tint-strong); }
+  .tabbar__link:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
+  .tabbar__link[aria-current='page'] { background: var(--tint-strong); font-weight: 700; }
+  .tabbar__link[aria-current='page'] svg { color: var(--orange-ink); }
 
   /* Reading down a page the bar slides away; scrolling up brings it back
      (TabBar.tsx sets the data attributes). The spring takes over only once the
@@ -579,5 +642,6 @@
 /* Small phones: keep the bar's labels legible. */
 @media (max-width: 380px) {
   .tabbar { left: 10px; right: 10px; height: 62px; }
+  .tabbar__sheet { width: 100%; }
   .tabbar__tab { font-size: 10px; }
 }

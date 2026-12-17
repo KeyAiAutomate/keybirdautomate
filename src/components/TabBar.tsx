@@ -1,17 +1,18 @@
-import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { House, FolderOpen, EnvelopeSimple, Stack, User } from '@/components/slab'
+import { House, FolderOpen, EnvelopeSimple, VideoCamera, DotsNine } from '@/components/slab'
 import { motionReduced } from '@/lib/a11y'
+import { RAIL_LINKS } from '@/components/Rail'
 
 /**
  * The phone navigation: a bottom tab bar with Contact as the raised action
- * in the middle. Five slots for seven routes - Showcase and Testimonials
- * are reached from Home's explore row and from the pages that cite them.
+ * in the middle, Videos beside it, and Menu, which opens a sheet with every
+ * page the desktop rail lists (RAIL_LINKS), so nothing is out of reach.
  *
  * One pill marks the current tab and travels to the next one, stretching
  * toward it and settling (Liquid Glass). It skips Contact - the raised button
- * is its own mark - and hides on the two routes that have no tab. The bar
- * slides away while the visitor reads down a page and returns the moment
+ * is its own mark - and sits on Menu for the pages only the sheet lists. The
+ * bar slides away while the visitor reads down a page and returns the moment
  * they scroll back up.
  *
  * Only rendered below the shell breakpoint (App decides); from 1100px the
@@ -21,9 +22,9 @@ const TABS = [
   { label: 'Home', to: '/', Icon: House },
   { label: 'Work', to: '/projects', Icon: FolderOpen },
   { label: 'Contact', to: '/contact', Icon: EnvelopeSimple, primary: true },
-  { label: 'Services', to: '/services', Icon: Stack },
-  { label: 'About', to: '/about', Icon: User },
+  { label: 'Videos', to: '/videos', Icon: VideoCamera },
 ] as const
+const IN_BAR: string[] = TABS.map((t) => t.to)
 
 /** Scroll distance in one direction before the bar reacts, and the band at the
  *  top of the page where it always shows. */
@@ -42,6 +43,12 @@ export default function TabBar() {
   const pillRef = useRef<HTMLSpanElement>(null)
   const last = useRef<Box | null>(null)
   const reducedMotion = useRef<MediaQueryList | null>(null)
+  const moreRef = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  const openRef = useRef(open)
+  openRef.current = open
+  // Pages only the sheet lists put the pill on Menu.
+  const onMenuPage = !IN_BAR.includes(pathname)
 
   const reduced = useCallback(
     () => !!reducedMotion.current?.matches || motionReduced(),
@@ -56,7 +63,7 @@ export default function TabBar() {
       const pill = pillRef.current
       if (!nav || !pill) return
       const tab = nav.querySelector<HTMLElement>(
-        '.tabbar__tab[aria-current="page"]:not(.tabbar__tab--primary)',
+        '.tabbar__tab[aria-current="page"]:not(.tabbar__tab--primary), .tabbar__tab[data-current]',
       )
       if (!tab) {
         pill.dataset.off = ''
@@ -97,7 +104,28 @@ export default function TabBar() {
   useLayoutEffect(() => {
     place(true)
     delete navRef.current?.dataset.hidden
+    setOpen(false)
   }, [pathname, place])
+
+  // The sheet closes on a tap outside the bar and on Escape (focus returns to
+  // the Menu button).
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: PointerEvent) => {
+      if (!navRef.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      moreRef.current?.focus()
+    }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
 
   // The bar's own size changes (rotation, text size) re-place without travel.
   useEffect(() => {
@@ -121,7 +149,7 @@ export default function TabBar() {
       const y = window.scrollY
       const dy = y - lastY
       lastY = y
-      if (dy === 0) return
+      if (dy === 0 || openRef.current) return
       // Hand the transition over from the intro's rise-in to the spring.
       nav.dataset.live = ''
       if (reduced()) {
@@ -165,6 +193,32 @@ export default function TabBar() {
           </NavLink>
         )
       })}
+      <button
+        ref={moreRef}
+        type="button"
+        className="tabbar__tab tabbar__more"
+        aria-expanded={open}
+        aria-controls="tabbar-sheet"
+        data-current={onMenuPage ? '' : undefined}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <DotsNine size={22} weight={onMenuPage || open ? 'bold' : 'regular'} aria-hidden="true" />
+        <span className="tabbar__label">Menu</span>
+      </button>
+
+      <div id="tabbar-sheet" className={`tabbar__sheet${open ? ' is-open' : ''}`} hidden={!open}>
+        <p className="tabbar__sheet-title">All pages</p>
+        <ul role="list">
+          {RAIL_LINKS.map(({ label, to, Icon }) => (
+            <li key={to}>
+              <NavLink to={to} end={to === '/'} className="tabbar__link" onClick={() => setOpen(false)}>
+                <Icon size={20} />
+                <span>{label}</span>
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </div>
     </nav>
   )
 }
