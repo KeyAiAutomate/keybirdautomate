@@ -7,7 +7,7 @@ import IntroOverlay from '@/components/IntroOverlay'
 import CursorRing from '@/components/CursorRing'
 import AccessMenu from '@/components/AccessMenu'
 import { motionReduced } from '@/lib/a11y'
-import { useLenis, SCROLLER_ID } from '@/hooks/useLenis'
+import { useLenis, resetScroll, SCROLLER_ID } from '@/hooks/useLenis'
 import { useIsPhone } from '@/hooks/useMediaQuery'
 import { getPerfTier, watchFrameHealth, PERF_TIER_EVENT } from '@/lib/perf'
 
@@ -43,7 +43,7 @@ export default function App() {
   // The panel is the scroller, so a route change has to reset it by hand -
   // the browser only restores scroll on the document.
   useEffect(() => {
-    panelRef.current?.scrollTo({ top: 0, behavior: 'auto' })
+    resetScroll()
   }, [pathname])
 
   // From the first route change on, a page that mounts rises into place

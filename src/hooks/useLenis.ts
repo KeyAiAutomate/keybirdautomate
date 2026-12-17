@@ -12,6 +12,19 @@ export function getScroller(): HTMLElement | null {
   return document.getElementById(SCROLLER_ID)
 }
 
+// The live Lenis instance, so a route change can reset it (see resetScroll).
+let active: { scrollTo: (t: number, o: { immediate: boolean; force: boolean }) => void } | null = null
+
+/**
+ * Jump to the top of the page. Lenis keeps its own copy of the position, so
+ * a plain `scrollTo` on the panel can be undone by an animation in flight:
+ * reset both.
+ */
+export function resetScroll() {
+  getScroller()?.scrollTo({ top: 0, behavior: 'auto' })
+  active?.scrollTo(0, { immediate: true, force: true })
+}
+
 /**
  * Smooth-scroll the entire page with Lenis and feed every scroll tick to
  * GSAP ScrollTrigger so any pin / scrub animation reads the smoothed
@@ -70,12 +83,18 @@ export function useLenis() {
       // Below 1100px the shell dissolves and the document scrolls again, so
       // the wrapper is only handed over when the panel is actually the
       // scroller. Passing a non-scrolling wrapper freezes the page.
+      //
+      // The panel is its own `content` and the limit is read live
+      // (naiveDimensions). The route inside the panel is swapped on every
+      // navigation and may not have mounted yet when this runs (lazy views):
+      // pointing Lenis at the panel's first child froze the wheel on a direct
+      // load and kept the previous page's height after a navigation.
       const panel = getScroller()
       const usesPanel = !!panel && window.innerWidth >= 1100
-      const content = panel?.firstElementChild as HTMLElement | undefined
 
       const lenis = new Lenis({
-        ...(usesPanel && content ? { wrapper: panel, content } : {}),
+        ...(usesPanel && panel ? { wrapper: panel, content: panel } : {}),
+        naiveDimensions: true,
         // Shorter duration + steeper exponential easing makes the wheel feel
         // responsive instead of heavy. 1.1s read as "the page is sluggish".
         // 0.9s with a steeper curve still smooths native step jumps but
@@ -86,6 +105,8 @@ export function useLenis() {
         wheelMultiplier: 1,
         touchMultiplier: 1.5,
       })
+
+      active = lenis
 
       // Hand every Lenis scroll update to ScrollTrigger.
       lenis.on('scroll', ScrollTrigger.update)
@@ -127,6 +148,7 @@ export function useLenis() {
       cleanup = () => {
         document.removeEventListener('click', onAnchorClick)
         gsap.ticker.remove(tick)
+        if (active === lenis) active = null
         lenis.destroy()
       }
     })()
