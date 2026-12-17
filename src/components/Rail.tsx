@@ -1,13 +1,18 @@
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { SealCheck } from '@/components/slab'
+import ProfileName from './ProfileName'
 import ThemeGlyph from './ThemeGlyph'
+import { FEATURES } from '@/data/features'
 import {
   HomeIcon,
   FolderIcon,
   StackIcon,
+  TagIcon,
   CupIcon,
   StarIcon,
+  ChartIcon,
+  VideoIcon,
   UserIcon,
   MessageIcon,
 } from './RailIcons'
@@ -29,8 +34,15 @@ export const RAIL_LINKS = [
   { label: 'Home', to: '/', Icon: HomeIcon },
   { label: 'Projects', to: '/projects', Icon: FolderIcon },
   { label: 'Services', to: '/services', Icon: StackIcon },
-  { label: 'Showcase', to: '/showcase', Icon: CupIcon },
-  { label: 'Testimonials', to: '/testimonials', Icon: StarIcon },
+  { label: 'Videos', to: '/videos', Icon: VideoIcon },
+  // Pricing is on standby (data/features.ts) until it is switched on.
+  ...(FEATURES.pricing ? [{ label: 'Pricing', to: '/pricing', Icon: TagIcon } as const] : []),
+  // Showcase is on standby (data/features.ts) until it has real content.
+  ...(FEATURES.showcase ? [{ label: 'Showcase', to: '/showcase', Icon: CupIcon } as const] : []),
+  // Testimonials is on standby (data/features.ts); Results takes its slot.
+  FEATURES.testimonials
+    ? { label: 'Testimonials', to: '/testimonials', Icon: StarIcon }
+    : { label: 'Results', to: '/results', Icon: ChartIcon },
   { label: 'About', to: '/about', Icon: UserIcon },
   { label: 'FAQs / Contact', to: '/contact', Icon: MessageIcon },
 ] as const
@@ -47,7 +59,7 @@ export default function Rail() {
       <div className="rail__inner">
         <span className="rail__avatar">
           <img
-            src={profile.avatarSrc}
+            src="/images/profile/profile-bust.png"
             alt={profile.name}
             width={120}
             height={120}
@@ -55,7 +67,7 @@ export default function Rail() {
         </span>
 
         <h2 className="rail__name">
-          {profile.name}
+          <ProfileName />
           <SealCheck size={19} weight="fill" aria-label={profile.verifiedLabel} />
         </h2>
         <p className="rail__handle">
@@ -109,9 +121,8 @@ export default function Rail() {
         </nav>
 
         <p className="rail__copy">
-          &copy; {new Date().getFullYear()}
-          <br />
-          {profile.name}. All rights reserved.
+          <span>&copy; {new Date().getFullYear()} <ProfileName /></span>
+          <span>All rights reserved.</span>
         </p>
       </div>
     </aside>

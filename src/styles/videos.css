@@ -1,0 +1,122 @@
+/* ============================================
+   VIDEOS - /videos
+   Built on case-study.css: the .cs page frame, type, cards and CTA. This file
+   adds the jump links, the player with its chapter list, and the bullet
+   lists inside the note cards.
+   ============================================ */
+.vw-head { display: flex; flex-direction: column; gap: 14px; max-width: 780px; }
+
+/* ---------- Jump links under the title ---------- */
+.vw-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
+.vw-jump li { min-width: 0; max-width: 100%; }
+.vw-jump a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--navy);
+  text-decoration: none;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: box-shadow var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.vw-jump a svg { color: var(--orange); }
+.vw-jump a:hover { color: var(--orange-ink); box-shadow: inset 0 0 0 1px var(--orange); }
+.vw-jump a:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+.vw-jump__len { font-weight: 500; color: var(--muted); }
+
+.vw-video { scroll-margin-top: 24px; }
+.vw-video .cs-lede { max-width: 78ch; }
+
+/* ---------- Player + chapters ---------- */
+.vw-player {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 14px;
+  align-items: start;
+}
+.vw-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 24px 50px -40px rgba(6, 12, 26, 0.45);
+}
+.vw-frame > iframe,
+.vw-frame > div {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.vw-chapters {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+}
+.vw-chapters__title {
+  margin: 0;
+  padding: 14px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+.vw-chapters ol { margin: 0; padding: 0; list-style: none; overflow-y: auto; max-height: 420px; }
+.vw-chapters li + li { border-top: 1px solid var(--line); }
+
+.vw-chapter {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  padding: 10px 16px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-align: left;
+  color: var(--navy);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.vw-chapter:hover { background: rgba(255, 122, 26, 0.06); }
+.vw-chapter:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
+.vw-chapter.is-active { background: rgba(255, 122, 26, 0.12); font-weight: 600; }
+.vw-chapter__t { font-weight: 700; color: var(--orange-ink); font-variant-numeric: tabular-nums; }
+
+/* ---------- Note cards ---------- */
+.vw .cs-benefits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vw-points { display: flex; flex-direction: column; gap: 6px; margin: 0; padding-left: 18px; }
+.vw-points li { font-size: 14px; line-height: 1.55; color: var(--muted); }
+
+@media (max-width: 1279px) {
+  .vw-player { grid-template-columns: minmax(0, 1fr); }
+  .vw-chapters ol { max-height: none; }
+}
+@media (max-width: 899px) {
+  .vw .cs-benefits { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 599px) {
+  /* Leave room for the phone's quick menu beside the title. */
+  .vw-head .cs-eyebrow,
+  .vw-head .cs-title { padding-right: 56px; }
+  .vw-jump { flex-direction: column; }
+  .vw-jump a { width: 100%; align-items: flex-start; }
+  .vw-jump a svg { flex: none; margin-top: 3px; }
+}

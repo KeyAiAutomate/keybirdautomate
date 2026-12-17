@@ -87,12 +87,12 @@
   }
   .rail__visits::before { content: ' · '; color: var(--muted); font-weight: 400; }
 
-  /* Round-button row: the three social plates plus the theme switch. One row,
+  /* Round-button row: the four social plates plus the theme switch. One row,
      one size, so the rail has a single band of controls instead of two. */
   .rail__actions {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     margin-top: 18px;
   }
 
@@ -119,7 +119,7 @@
   .rail__socials {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     list-style: none;
   }
   .rail__social {
@@ -152,6 +152,13 @@
     -webkit-mask: var(--icon-url) center / contain no-repeat;
             mask: var(--icon-url) center / contain no-repeat;
   }
+
+  /* The text-size zoom enlarges the row inside a fixed-width rail: plates step
+     down by the same factor, so five still fit and stay ~44px on screen. */
+  :root[data-a11y-text] .rail__actions,
+  :root[data-a11y-text] .rail__socials { gap: 6px; }
+  :root[data-a11y-text='lg'] :is(.rail__social, .rail__theme) { width: 39px; height: 39px; }
+  :root[data-a11y-text='xl'] :is(.rail__social, .rail__theme) { width: 35px; height: 35px; }
 
   .rail__nav {
     width: 100%;

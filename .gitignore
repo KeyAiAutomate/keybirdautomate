@@ -17,3 +17,21 @@ pnpm-debug.log*
 # needs it - so it is the one env file that is tracked.
 !.env.production
 !.env.example
+
+# Walkthrough videos play from YouTube (src/data/videos.ts). The local copies
+# are too big for GitHub (100 MB limit), so they stay on this computer only.
+public/video/oakridge-walkthrough.mp4
+public/video/troubleshooting-walkthrough.mp4
+
+# Personal working folders: kept on this computer, not part of the website.
+/GHL Specialist Docs Guide/
+/GHL Trial Proof/
+/Keybird Intro Video/
+/Pricing Review/
+/Resume/
+/Upskill Folder/
+/assets/
+/Video Revise.mp4
+/bo-intro-skills.zip
+/.claude/
+/.qodo/

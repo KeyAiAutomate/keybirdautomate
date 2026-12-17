@@ -103,13 +103,18 @@
 }
 .cgrid__faq.is-open .cgrid__faq-caret { transform: rotate(180deg); color: var(--orange); }
 .cgrid__faq-a { padding: 0 28px clamp(10px, 1.4vh, 14px) calc(clamp(12px, 1.1vw, 18px) + 1.6em); }
-.cgrid__faq-a p {
+.cgrid__faq-a p,
+.cgrid__faq-list {
   margin: 0;
   font-size: clamp(12px, min(0.85vw, 1.6vh), 14px);
   line-height: 1.5;
   color: var(--ink-muted);
   animation: cgrid-faq-in 260ms var(--ease-out) both;
 }
+.cgrid__faq-a > * + * { margin-top: 0.6em; }
+.cgrid__faq-a strong { font-weight: 700; color: var(--ink); }
+.cgrid__faq-list { padding-left: 1.1em; }
+.cgrid__faq-list li::marker { color: var(--orange); }
 @keyframes cgrid-faq-in {
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: none; }
@@ -186,6 +191,40 @@
   min-width: 0;
   padding: clamp(18px, 2.4vh, 28px) clamp(18px, 1.6vw, 28px);
 }
+/* Above the fields: the closing promise and the four roles on offer. */
+.cgrid__intro {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.2vh, 12px);
+  padding-bottom: clamp(10px, 1.5vh, 16px);
+  border-bottom: 1px solid var(--line);
+}
+.cgrid__goal {
+  margin: 0;
+  font-size: clamp(13px, min(0.95vw, 1.8vh), 16px);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.cgrid__goal strong { font-weight: 700; color: var(--navy); }
+.cgrid__avail { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.cgrid__avail-label {
+  font-size: clamp(11px, 0.72vw, 12.5px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--orange);
+}
+.cgrid__avail-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.cgrid__avail-chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: clamp(11.5px, 0.75vw, 13px);
+  font-weight: 600;
+  color: var(--navy);
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
 .cgrid__row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -358,6 +397,15 @@
   color: var(--navy);
 }
 .cgrid__done-body { margin: 0; max-width: 44ch; font-size: clamp(13px, 0.9vw, 15.5px); line-height: 1.55; color: var(--muted); }
+/* Fallback links under the sent message, for when Gmail did not open. */
+.cgrid__done-alt {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  animation: cgrid-rise 460ms 300ms var(--ease-out) both;
+}
+.cgrid__done-alt a { color: var(--navy); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.cgrid__done-alt a:hover { color: var(--orange); }
 .cgrid__again {
   margin-top: 6px;
   padding: 9px 16px;
@@ -393,7 +441,8 @@
   .cgrid__done-mark,
   .cgrid__done-title,
   .cgrid__done-body,
-  .cgrid__again { animation: none; }
+  .cgrid__again,
+  .cgrid__done-alt { animation: none; }
   .cgrid__submit.is-sending .cgrid__submit-plane { opacity: 0.5; }
 }
 

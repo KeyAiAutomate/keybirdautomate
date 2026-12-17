@@ -4,7 +4,7 @@ import { useMemo } from 'react'
  * ToolsMarquee
  *
  * Horizontally scrolling strip of brand logos + labels for the tools you work with.
- * PLACEHOLDER - swap the list below for your own tools (icons live in public/icons/).
+ * Swap the list below for your own tools (icons live in public/icons/).
  * The strip lives on the cream shader page, NOT inside a dark section.
  *
  * Implementation notes:
@@ -15,10 +15,9 @@ import { useMemo } from 'react'
  *     1. Single-color simple-icons SVGs (.svg) are rendered as CSS masks tinted
  *        via a per-item `--brand-color` custom property. This lets us ship one
  *        black-shape file per brand and paint it with the brand color.
- *     2. Multi-color brand marks (PNG or multi-color SVG - GoHighLevel,
- *        Lightspeed, Claude Code, VS Code, Google Workspace) are rendered as
- *        raw `<img>` tags because gradients/layered fills cannot be reduced to
- *        a single silhouette.
+ *     2. Brand marks that carry their own colour (PNG, multi-color SVG, or
+ *        an SVG with its brand fill baked in - GoHighLevel, Claude, Make, ...)
+ *        are rendered as raw `<img>` tags.
  *   The renderer picks the mode by whether a `color` is set: color -> mask,
  *   no color -> img.
  * - Brand colors live in the data layer below (not tokens.css) because they are
@@ -37,18 +36,24 @@ type Tool = {
   color?: string
 }
 
+// The same tools as the four roles on the About page (AboutGrid.tsx).
 export const tools: Tool[] = [
-  { name: 'Claude Code',          iconPath: '/icons/claude-code-logo.png' },
-  { name: 'Codex',                iconPath: '/icons/codex.svg',           color: '#000000' },
-  { name: 'Cursor',               iconPath: '/icons/cursor.svg',          color: '#0F172A' },
-  { name: 'Hermes AI',            iconPath: '/icons/nousresearch.svg',    color: '#18181B' },
-  { name: 'VS Code',              iconPath: '/icons/vscode.svg' },
   { name: 'GoHighLevel',          iconPath: '/icons/gohighlevel.png' },
-  { name: 'Lightspeed X-Series',  iconPath: '/icons/lightspeed.png' },
-  { name: 'Google Workspace',     iconPath: '/icons/googleworkspace.svg' },
-  { name: 'Zendesk',              iconPath: '/icons/zendesk.svg',         color: '#03363D' },
-  { name: 'Intercom',             iconPath: '/icons/intercom.svg',        color: '#1F8DED' },
-  { name: 'Slack',                iconPath: '/icons/slack.svg',           color: '#611F69' },
+  { name: 'Make',                 iconPath: '/icons/tools/make.svg' },
+  { name: 'Zapier',               iconPath: '/icons/ai/zapier.svg' },
+  { name: 'n8n',                  iconPath: '/icons/ai/n8n.svg' },
+  { name: 'Webhooks',             iconPath: '/icons/tools/webhooks.svg' },
+  { name: 'Google Sheets',        iconPath: '/icons/tools/google-sheets.svg' },
+  { name: 'Airtable',             iconPath: '/icons/tools/airtable.svg' },
+  { name: 'Google Calendar',      iconPath: '/icons/tools/google-calendar.svg' },
+  { name: 'Zoom',                 iconPath: '/icons/tools/zoom.svg' },
+  { name: 'WordPress',            iconPath: '/icons/tools/wordpress.svg' },
+  { name: 'Cloudflare',           iconPath: '/icons/ai/cloudflare.svg' },
+  { name: 'DNS',                  iconPath: '/icons/tools/dns.svg' },
+  { name: 'Meta Business Suite',  iconPath: '/icons/tools/meta.svg' },
+  { name: 'Canva',                iconPath: '/icons/tools/canva.svg' },
+  { name: 'Claude',               iconPath: '/icons/ai/claude-color.svg' },
+  { name: 'Codex',                iconPath: '/icons/ai/codex.svg',        color: '#000000' },
 ]
 
 export default function ToolsMarquee() {

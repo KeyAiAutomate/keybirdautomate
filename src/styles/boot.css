@@ -51,20 +51,21 @@
    unmasked headline.
 
    The parked translate has to clear the PADDED box, not the text: the box is
-   1.06em of line plus 0.28em of padding, so 100% of the inner element leaves a
-   sliver of every word showing below its own mask. 132% covers it at any font
+   1.06em of line plus 0.44em of padding, so 100% of the inner element leaves a
+   sliver of every word showing below its own mask. 150% covers it at any font
    size, since both terms scale with em. Keep this in sync with the keyframe in
    IntroOverlay. */
 .boot__word {
   display: block;
-  overflow: hidden;
-  padding: 0.2em 0 0.08em;
-  margin: -0.2em 0 -0.08em;
+  /* Not overflow: tight tracking lets the last glyph hang past the box. */
+  clip-path: inset(0 -0.1em);
+  padding: 0.2em 0 0.24em;
+  margin: -0.2em 0 -0.24em;
   white-space: pre;
 }
 .boot__word-in {
   display: block;
-  transform: translateY(132%);
+  transform: translateY(150%);
   will-change: transform;
 }
 
@@ -237,11 +238,13 @@
    Everything else assembles around it once the class is dropped. */
 html.is-intro-head .home__title { opacity: 0; }
 
-html.is-intro .home__cta,
+html.is-intro .home__ctas,
+html.is-intro .hprice,
 html.is-intro .home__lede,
 html.is-intro .home__glass,
 html.is-intro .nav,
 html.is-intro .hprofile,
+html.is-intro .hsocials,
 html.is-intro .hstats,
 html.is-intro .hsec,
 html.is-intro .htiles,
@@ -253,11 +256,13 @@ html.is-intro .tabbar {
 /* The bar is fixed at the bottom; it rises into place instead. */
 html.is-intro .tabbar { transform: translateY(24px); }
 
-.home__cta,
+.home__ctas,
+.hprice,
 .home__lede,
 .home__glass,
 .nav,
 .hprofile,
+.hsocials,
 .hstats,
 .hsec,
 .htiles,
@@ -300,11 +305,13 @@ html.is-intro .rail__inner > * {
 @media (prefers-reduced-motion: reduce) {
   .boot { display: none; }
   html.is-intro-head .home__title,
-  html.is-intro .home__cta,
+  html.is-intro .home__ctas,
+  html.is-intro .hprice,
   html.is-intro .home__lede,
   html.is-intro .home__glass,
   html.is-intro .nav,
-    html.is-intro .hprofile,
+  html.is-intro .hprofile,
+  html.is-intro .hsocials,
   html.is-intro .hstats,
   html.is-intro .hsec,
   html.is-intro .htiles,

@@ -3,15 +3,17 @@ import { profile } from '@/data/profile'
 /**
  * Contact submission.
  *
- * Out of the box there is no backend: submitLead() opens the visitor's mail
- * client with a message addressed to profile.email (src/data/profile.ts).
+ * Out of the box there is no backend: submitLead() opens a Gmail compose
+ * window in a new tab, addressed to profile.email (src/data/profile.ts) with
+ * the subject and message filled in. The result also carries a mailto: link
+ * so the sent screen can offer any other mail app as a fallback.
  *
  * To wire a real backend (Formspree, a serverless function, a webhook...):
  *   1. Set VITE_CONTACT_ENDPOINT in .env.production to the URL that accepts
  *      a JSON POST of the Lead type below.
  *   2. Have it answer 2xx on success, or a non-2xx with { "error": "..." }
  *      and that sentence is shown to the visitor as-is.
- * With the variable unset the mail client path below is used instead.
+ * With the variable unset the Gmail path below is used instead.
  */
 
 export const ENDPOINT: string = import.meta.env.VITE_CONTACT_ENDPOINT ?? ''
@@ -44,7 +46,9 @@ export type Lead = {
   website: string
 }
 
-export type SubmitResult = { via: 'webhook' } | { via: 'mailto' }
+export type SubmitResult =
+  | { via: 'webhook' }
+  | { via: 'gmail'; gmailHref: string; mailtoHref: string; opened: boolean }
 
 /** Read, trim, cap and sanitise the four fields. Returns null if a required
  *  field is missing or the email does not look like one. */
@@ -78,6 +82,17 @@ export async function submitLead(lead: Lead): Promise<SubmitResult> {
   const body = [`Name: ${lead.firstName} ${lead.lastName}`, `Email: ${lead.email}`, '', lead.message].join('\n')
   // encodeURIComponent on every value blocks header injection (CR/LF) and
   // parameter smuggling via & or ?.
-  window.location.href = `mailto:${encodeURIComponent(RECIPIENT)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-  return { via: 'mailto' }
+  const to = encodeURIComponent(RECIPIENT)
+  const su = encodeURIComponent(subject)
+  const bd = encodeURIComponent(body)
+  const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${su}&body=${bd}`
+  const mailtoHref = `mailto:${to}?subject=${su}&body=${bd}`
+  // Runs before any await, so it still counts as the click that sent the
+  // form and popup blockers let the tab through. If one blocks it anyway,
+  // the sent screen shows the same link to press by hand.
+  // Not the 'noopener' feature: with it window.open always returns null, and
+  // a blocked tab could not be told apart. Cut the opener by hand instead.
+  const tab = window.open(gmailHref, '_blank')
+  if (tab) tab.opener = null
+  return { via: 'gmail', gmailHref, mailtoHref, opened: tab !== null }
 }

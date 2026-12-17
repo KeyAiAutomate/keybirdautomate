@@ -368,3 +368,129 @@
 @media (max-width: 639px) {
   .sgrid__stage-chip, .sgrid__service-index, .sgrid__chip { font-size: 12px; }
 }
+
+/* ============================================
+   SELLING PASS
+   Header actions, proof links on each service, the "every build includes"
+   strip, and the closing call to action. Orange is reserved for the primary
+   action; everything else stays in the paper-and-line language.
+   ============================================ */
+.sgrid__head-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.sgrid__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--navy);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: transform var(--dur-med) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+.sgrid__btn:hover { transform: translateY(-1px); box-shadow: inset 0 0 0 1px var(--orange); }
+.sgrid__btn:focus-visible, .sgrid__proof:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+.sgrid__btn--primary { color: #060C1A; background: var(--orange); box-shadow: var(--shadow-btn); }
+.sgrid__btn--primary:hover { background: var(--orange-hover); box-shadow: var(--shadow-btn); }
+
+/* Service cards: the title is a real heading now, and a foot pins the
+   "best for" line and the proof link to the bottom of every card. */
+.sgrid__service { display: flex; flex-direction: column; }
+.sgrid__service-title { margin: 0; letter-spacing: 0.02em; text-transform: none; font-size: clamp(15px, 1.05vw, 18px); }
+.sgrid__service-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+.sgrid__bullets { margin-bottom: 4px; }
+.sgrid__best {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--navy);
+}
+.sgrid__best-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.sgrid__proof {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--orange-ink);
+  text-decoration: none;
+}
+.sgrid__proof:hover { text-decoration: underline; text-underline-offset: 3px; }
+.sgrid__proof svg { transition: transform var(--dur-med) var(--ease-spring); }
+.sgrid__proof:hover svg { transform: translate(2px, -2px); }
+
+/* Every build includes: four quiet trust points in one row. */
+.sgrid__includes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sgrid__include {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.sgrid__include-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--success);
+  background: rgba(46, 158, 107, 0.12);
+}
+.sgrid__include-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sgrid__include-title { font-size: 14px; font-weight: 700; color: var(--navy); }
+.sgrid__include-body { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+
+/* The close. */
+.sgrid__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 32px;
+  padding: clamp(22px, 3vw, 36px);
+  border-radius: var(--radius-card);
+  color: #EDF0F6;
+  background:
+    radial-gradient(90% 140% at 100% 0%, rgba(255, 122, 26, 0.28), transparent 60%),
+    var(--panel-dark);
+  border: 1px solid var(--line-strong);
+}
+.sgrid__cta-copy { display: flex; flex-direction: column; gap: 6px; max-width: 58ch; }
+.sgrid__cta-title { margin: 0; font-size: clamp(22px, 2vw, 30px); font-weight: 700; letter-spacing: -0.02em; color: #FFFFFF; }
+.sgrid__cta p { margin: 0; font-size: 15px; line-height: 1.6; color: rgba(237, 240, 246, 0.75); }
+.sgrid__cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.sgrid__btn--ghost { color: #FFFFFF; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); }
+.sgrid__btn--ghost:hover { background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); }
+
+@media (max-width: 1279px) and (min-width: 640px) {
+  .sgrid__includes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 639px) {
+  .sgrid__includes { grid-template-columns: minmax(0, 1fr); }
+  .sgrid__head-actions .sgrid__btn, .sgrid__cta-actions, .sgrid__cta-actions .sgrid__btn { width: 100%; justify-content: center; }
+}
+.sgrid__service-index { white-space: nowrap; }

@@ -127,6 +127,13 @@ export default function IntroOverlay() {
       // Match the landing width exactly, so scale 1 IS the final layout.
       const width = t?.width ?? Math.min(760, window.innerWidth * 0.86)
       title.style.width = `${width}px`
+      // ...and its rendered type size. The accessibility text size zooms the
+      // panel (a11y.css) but not this overlay, so the stylesheet's size alone
+      // would land small and snap up to the real headline at the swap.
+      if (target) {
+        const zoom = (target as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom ?? 1
+        title.style.fontSize = `${parseFloat(getComputedStyle(target).fontSize) * zoom}px`
+      }
       canvas.style.width = `${width}px`
       canvas.style.height = `${CANVAS_H}px`
 
@@ -290,7 +297,7 @@ export default function IntroOverlay() {
               g.done = true
               play(
                 g.inner,
-                [{ transform: 'translateY(132%)' }, { transform: 'translateY(0)' }],
+                [{ transform: 'translateY(150%)' }, { transform: 'translateY(0)' }],
                 { duration: 760, easing: EASE_OUT },
               )
             }
@@ -321,12 +328,15 @@ export default function IntroOverlay() {
         ],
         { duration: 420, easing: EASE_OUT },
       )
-      if (t) {
+      // Measure again: anything that moved the headline during the run (late
+      // images, a resize) would otherwise show as a jump at the swap.
+      const land = target?.getBoundingClientRect()
+      if (land) {
         play(
           title,
           [
             { transform: restTransform },
-            { transform: `translate(${t.left}px, ${t.top}px) scale(1)` },
+            { transform: `translate(${land.left}px, ${land.top}px) scale(${land.width / width})` },
           ],
           { duration: FLY, easing: EASE_CAMERA },
         )

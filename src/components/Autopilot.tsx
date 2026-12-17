@@ -1,3 +1,4 @@
+import { useIsPhone } from '@/hooks/useMediaQuery'
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin'
@@ -8,7 +9,6 @@ import {
   Clock,
   BellRinging,
   VideoCamera,
-  FileText,
   Trophy,
   XCircle,
   Hourglass,
@@ -51,19 +51,30 @@ type FlowNode = {
 // Two tiers: the chain across the top, the outcomes fanning out just below.
 const NODES: FlowNode[] = [
   // top chain
-  { id: 'n-form',     Icon: Lightning,     title: 'Trigger',        subtitle: 'Form submitted',    x: 6,   y: 36,  variant: 'trigger' },
-  { id: 'n-email',    Icon: EnvelopeSimple, title: 'Send Email',    subtitle: 'Action',            x: 176, y: 36 },
-  { id: 'n-booked',   Icon: CalendarCheck, title: 'Update CRM',     subtitle: 'Action',            x: 346, y: 36 },
-  { id: 'n-24hr',     Icon: Clock,         title: 'Wait',           subtitle: 'Delay step',        x: 516, y: 36 },
-  { id: 'n-1hr',      Icon: BellRinging,   title: 'Reminder',       subtitle: 'Email & SMS',       x: 686, y: 36 },
-  { id: 'n-call',     Icon: VideoCamera,   title: 'Decision',       subtitle: 'Condition gate',    x: 866, y: 36, variant: 'gate' },
+  { id: 'n-form',     Icon: Lightning,     title: 'New Inquiry',    subtitle: 'Form or Facebook',    x: 6,   y: 36,  variant: 'trigger' },
+  { id: 'n-email',    Icon: EnvelopeSimple, title: 'Instant Reply',  subtitle: 'Email + owner',     x: 176, y: 36 },
+  { id: 'n-booked',   Icon: Clock,         title: 'Wait',           subtitle: 'Day 1 · 3 · 7',     x: 346, y: 36 },
+  { id: 'n-24hr',     Icon: EnvelopeSimple, title: 'Follow-Up',     subtitle: 'Email sent',        x: 516, y: 36 },
+  { id: 'n-1hr',      Icon: BellRinging,   title: 'Reply Check',    subtitle: 'Stops on reply',    x: 686, y: 36 },
+  { id: 'n-call',     Icon: VideoCamera,   title: 'Booked?',        subtitle: 'Condition gate',    x: 866, y: 36, variant: 'gate' },
   // outcomes (one tier, fanning out of the decision gate)
-  { id: 'n-proposal', Icon: FileText,      title: 'Outcome A',      subtitle: 'Next action',       x: 56,  y: 268 },
-  { id: 'n-won',      Icon: Trophy,        title: 'Won',            subtitle: 'Goal reached',      x: 240, y: 268, variant: 'win' },
-  { id: 'n-maybe',    Icon: Hourglass,     title: 'Outcome B',      subtitle: 'Not ready yet',     x: 468, y: 268 },
-  { id: 'n-nurture',  Icon: Heart,         title: 'AI Step',        subtitle: 'Follow-up drip',    x: 652, y: 268 },
+  { id: 'n-proposal', Icon: CalendarCheck,      title: 'Call Booked',    subtitle: 'Reminders sent',       x: 56,  y: 268 },
+  { id: 'n-won',      Icon: Trophy,        title: 'Won',            subtitle: 'New client',      x: 240, y: 268, variant: 'win' },
+  { id: 'n-maybe',    Icon: Hourglass,     title: 'Not Yet',        subtitle: 'No reply',     x: 468, y: 268 },
+  { id: 'n-nurture',  Icon: Heart,         title: 'Nurture',        subtitle: 'Long-term emails',    x: 652, y: 268 },
   { id: 'n-lost',     Icon: XCircle,       title: 'Lost',           subtitle: 'Closed out',        x: 866, y: 268, variant: 'lost' },
 ]
+
+// Below the shell breakpoint the flow is portrait: the chain snakes over two
+// rows, then the outcomes fan out below the gate.
+const PHONE_W = 330
+const PHONE_H = 650
+const PHONE_AT: Record<string, [number, number]> = {
+  'n-form': [5, 10], 'n-email': [115, 10], 'n-booked': [225, 10],
+  'n-call': [5, 180], 'n-1hr': [115, 180], 'n-24hr': [225, 180],
+  'n-proposal': [5, 350], 'n-maybe': [115, 350], 'n-lost': [225, 350],
+  'n-won': [5, 520], 'n-nurture': [115, 520],
+}
 
 type LinkKind = 'solid' | 'dash' | 'loop'
 type Link = { from: string; to: string; kind?: LinkKind; label?: string }
@@ -76,7 +87,7 @@ const LINKS: Link[] = [
   { from: 'n-24hr',   to: 'n-1hr' },
   { from: 'n-1hr',    to: 'n-call' },
   // a loop back to an earlier step
-  { from: 'n-1hr',    to: 'n-booked', kind: 'loop', label: 'Loop Back' },
+  { from: 'n-1hr',    to: 'n-booked', kind: 'loop', label: 'No reply yet' },
   // decision outcomes (dashed dispatch)
   { from: 'n-call',   to: 'n-proposal', kind: 'dash' },
   { from: 'n-call',   to: 'n-maybe',    kind: 'dash' },
@@ -87,9 +98,9 @@ const LINKS: Link[] = [
 ]
 
 export const TOOLS: { Icon: Icon; label: string }[] = [
-  { Icon: Plug,           label: 'Your CRM' },
-  { Icon: EnvelopeSimple, label: 'Email & SMS' },
-  { Icon: Sparkle,        label: 'AI Assistant' },
+  { Icon: Plug,           label: 'GoHighLevel CRM' },
+  { Icon: EnvelopeSimple, label: 'Email & Calendar' },
+  { Icon: Sparkle,        label: 'AI scoring (optional)' },
 ]
 
 const SVGNS = 'http://www.w3.org/2000/svg'
@@ -139,11 +150,12 @@ function dLoop(a: Rect, b: Rect) {
   return { d: `M${p1.x},${p1.y} C${p1.x},${dip} ${p2.x},${dip} ${p2.x},${p2.y}`, p1, p2 }
 }
 
-function Node({ node }: { node: FlowNode }) {
+function Node({ node, phone }: { node: FlowNode; phone: boolean }) {
+  const [x, y] = phone ? PHONE_AT[node.id] : [node.x, node.y]
   const NodeIcon = node.Icon
   const v = node.variant ? ` autopilot__node--${node.variant}` : ''
   return (
-    <div id={node.id} className={`autopilot__node${v}`} style={{ left: node.x, top: node.y }}>
+    <div id={node.id} className={`autopilot__node${v}`} style={{ left: x, top: y }}>
       <span className="autopilot__node-card">
         <NodeIcon size={24} weight="regular" />
       </span>
@@ -168,6 +180,10 @@ type AutopilotProps = {
 }
 
 export default function Autopilot({ compact = false, maxScale = 1 }: AutopilotProps) {
+  const isPhone = useIsPhone()
+  const phone = compact && isPhone
+  const designW = phone ? PHONE_W : DESIGN_W
+  const designH = phone ? PHONE_H : DESIGN_H
   const sectionRef = useRef<HTMLElement>(null)
   const fitRef = useRef<HTMLDivElement>(null)
   const flowRef = useRef<HTMLDivElement>(null)
@@ -230,8 +246,12 @@ export default function Autopilot({ compact = false, maxScale = 1 }: AutopilotPr
         const a = rectOf(link.from, flowRect, scale, kind === 'loop')
         const b = rectOf(link.to, flowRect, scale, kind === 'loop')
         if (!a || !b) return
+        // Portrait: a cable between rows leaves below the upper node's caption.
+        const low = phone && Math.abs(b.y - a.y) > 60
+        const whole = low && b.y > a.y ? rectOf(link.from, flowRect, scale, true) : null
+        const from = whole ? { ...whole, h: whole.h + 8 } : a
         const geo =
-          kind === 'loop' ? dLoop(a, b) : kind === 'dash' ? dBranch(a, b) : dStraight(a, b)
+          low && kind === 'loop' ? dStraight(rectOf(link.from, flowRect, scale) ?? a, { ...b, h: b.h + 8 }) : kind === 'loop' ? dLoop(a, b) : kind === 'dash' ? dBranch(from, b) : dStraight(from, b)
         const dashed = kind !== 'solid'
 
         const path = document.createElementNS(SVGNS, 'path')
@@ -255,7 +275,7 @@ export default function Autopilot({ compact = false, maxScale = 1 }: AutopilotPr
         if (link.label) {
           const t = document.createElementNS(SVGNS, 'text')
           const lx = (geo.p1.x + geo.p2.x) / 2
-          const ly = kind === 'loop' ? Math.max(geo.p1.y, geo.p2.y) + 25 : (geo.p1.y + geo.p2.y) / 2 - 10
+          const ly = low ? (geo.p1.y + geo.p2.y) / 2 - 10 : kind === 'loop' ? Math.max(geo.p1.y, geo.p2.y) + 25 : (geo.p1.y + geo.p2.y) / 2 - 10
           t.setAttribute('x', String(lx))
           t.setAttribute('y', String(ly))
           t.setAttribute('text-anchor', 'middle')
@@ -301,7 +321,7 @@ export default function Autopilot({ compact = false, maxScale = 1 }: AutopilotPr
       tweensRef.current.forEach((t) => t.kill())
       tweensRef.current = []
     }
-  }, [])
+  }, [phone])
 
   // Compact only: fit the 1000x388 design canvas into the box Home gives it.
   // The scale is written as a custom property so the transform stays in CSS.
@@ -312,15 +332,16 @@ export default function Autopilot({ compact = false, maxScale = 1 }: AutopilotPr
     const apply = () => {
       const w = box.clientWidth
       const h = box.clientHeight
-      if (!w || !h) return
-      const s = Math.min(w / DESIGN_W, h / DESIGN_H, maxScale)
+      if (!w || (!phone && !h)) return
+      // Portrait fits the width only: its box takes its height from the scale.
+      const s = phone ? Math.min(w / PHONE_W, 1.3) : Math.min(w / DESIGN_W, h / DESIGN_H, maxScale)
       box.style.setProperty('--flow-scale', String(s > 0 ? s : 1))
     }
     apply()
     const ro = new ResizeObserver(apply)
     ro.observe(box)
     return () => ro.disconnect()
-  }, [compact, maxScale])
+  }, [compact, maxScale, phone])
 
   useEffect(() => {
     const el = sectionRef.current
@@ -348,11 +369,12 @@ export default function Autopilot({ compact = false, maxScale = 1 }: AutopilotPr
       <header className="autopilot__head">
         <span className="autopilot__eyebrow">Live automation</span>
         <h2 id="autopilot-heading" className="autopilot__headline">
-          Your workflow, end to end.
+          From new inquiry to booked call.
         </h2>
         <p className="autopilot__intro">
-          PLACEHOLDER - tell me what to put here: two or three sentences walking
-          through this example automation, from the trigger to each outcome.
+          A lead comes in, gets an instant reply and an owner, and is followed up
+          until they book. Booked calls get reminders. Leads who are not ready
+          yet move to nurture instead of being forgotten.
         </p>
       </header>
       )}
@@ -373,16 +395,16 @@ export default function Autopilot({ compact = false, maxScale = 1 }: AutopilotPr
           </p>
 
           <div className="autopilot__board" aria-hidden="true">
-            <div className="autopilot__fit" ref={fitRef}>
+            <div className="autopilot__fit" ref={fitRef} style={{ ['--flow-h' as string]: `${designH}px` }}>
             <div
               className="autopilot__flow"
               ref={flowRef}
-              style={{ width: DESIGN_W, height: DESIGN_H }}
+              style={{ width: designW, height: designH }}
             >
               <svg className="autopilot__cables" ref={cablesRef} aria-hidden="true" />
               <svg className="autopilot__signals" ref={signalsRef} aria-hidden="true" />
               {NODES.map((node) => (
-                <Node key={node.id} node={node} />
+                <Node key={node.id} node={node} phone={phone} />
               ))}
             </div>
             </div>

@@ -37,7 +37,7 @@ Every spot that needs your content says **PLACEHOLDER** and describes what goes 
 |---|---|
 | Name, handle, photo, email, socials, Home headline, phone stats and their icons | `src/data/profile.ts` (start here) |
 | Phone headline size (holds your headline on one line) | `--headline-em` in `src/styles/mobile-pass.css` - the comment there shows how to measure it |
-| Your photo | `public/avatar.svg` (or point `avatarSrc` at a `.webp`/`.png`) |
+| Your photo | `public/images/profile/` (original kept in `assets/profile/`) |
 | Page headlines and copy | the top of each page component: `ProjectsGrid`, `ServicesGrid`, `ShowcaseGrid`, `TestimonialsGrid`, `AboutGrid`, `ContactGrid` in `src/components/` |
 | Funnel pages and websites (the 3D carousel) | `src/data/funnels.ts` + HTML files in `public/funnels/` and `public/samples/` |
 | Projects, apps, side builds | `src/data/projects.ts`, `src/data/ai-stack.ts` |
@@ -45,7 +45,7 @@ Every spot that needs your content says **PLACEHOLDER** and describes what goes 
 | Tools marquee | `src/components/ToolsMarquee.tsx` (logos in `public/icons/`) |
 | Testimonial videos | `public/testimonials/`, then set `src` in `TestimonialsGrid.tsx` |
 | Contact form | `src/lib/contact.ts` (opens the visitor's email app by default; set `VITE_CONTACT_ENDPOINT` to post to your own backend) |
-| SEO, share image, favicon | `index.html`, `public/favicon.svg` |
+| SEO, share image, favicon | `index.html`, `public/favicon-32.png`, `public/favicon-192.png`, `public/apple-touch-icon.png` |
 | Colors | `src/styles/tokens.css` |
 | Privacy / Terms | `src/components/Privacy.tsx`, `src/components/ToS.tsx` |
 

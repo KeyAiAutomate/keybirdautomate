@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom'
-import { ArrowUpRight } from '@/components/slab'
+import { ArrowRight, ArrowUpRight, Tag } from '@/components/slab'
+import { TIERS, usd } from '@/data/pricing'
+import { FEATURES } from '@/data/features'
 import { profile } from '@/data/profile'
 import ToolsMarquee from './ToolsMarquee'
 import HomeBento from './HomeBento'
-import { HomeProfile, HomeStats, HomeExplore } from './HomeMobile'
+import { HomeProfile, HomeSocials, HomeStats, HomeExplore } from './HomeMobile'
 import { useScrollReveal } from '@/hooks/useScrollReveal'
 import { useIsPhone } from '@/hooks/useMediaQuery'
 
@@ -35,6 +37,7 @@ export default function Home() {
   return (
     <section className="home" aria-labelledby="home-title">
       {phone && <HomeProfile />}
+      {phone && <HomeSocials />}
 
       <div className="home__head">
         <div className="home__headline">
@@ -45,15 +48,32 @@ export default function Home() {
           </h1>
 
           {!phone && (
-            <Link className="home__cta" to="/contact">
-              Get in touch
-              <ArrowUpRight size={16} weight="bold" aria-hidden="true" />
-            </Link>
+            <div className="home__ctas">
+              {FEATURES.pricing && (
+              <Link className="home__cta home__cta--price" to="/pricing">
+                <Tag size={16} weight="duotone" aria-hidden="true" />
+                See pricing <span className="home__cta-from">from {usd(TIERS[0].price)}</span>
+              </Link>
+              )}
+              <Link className="home__cta" to="/contact">
+                Book a free call
+                <ArrowUpRight size={16} weight="bold" aria-hidden="true" />
+              </Link>
+            </div>
           )}
         </div>
 
         <p className="home__lede">{hero.body}</p>
         {phone && <HomeStats />}
+        {phone && FEATURES.pricing && (
+          <Link className="hprice" to="/pricing">
+            <span className="hprice__copy">
+              <span className="hprice__title">See pricing</span>
+              <span className="hprice__sub">Fixed prices, from {usd(TIERS[0].price)} one-time</span>
+            </span>
+            <ArrowRight size={18} weight="bold" aria-hidden="true" />
+          </Link>
+        )}
       </div>
 
       {/* Two plates, not one. The tools band and the bento are different

@@ -1,6 +1,8 @@
-import type { CSSProperties } from 'react'
-import { ArrowUpRight, MapPin } from '@/components/slab'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
+import { ArrowUpRight, MagnifyingGlassPlus, MapPin, X } from '@/components/slab'
 import { profile } from '@/data/profile'
+import IntroVideo from './IntroVideo'
 
 /**
  * AboutGrid - the About view as a fixed viewport.
@@ -14,20 +16,27 @@ import { profile } from '@/data/profile'
  * visual. Swap the marks below for your own (any square SVG/PNG in public/).
  */
 
-const N8N = { src: '/icons/ai/n8n.svg', name: 'n8n' }
+// Tool logos for the four roles below. General tools live in
+// public/icons/tools/, AI tools and older template logos in public/icons/ai/.
+/** Community / affiliation row in the facts bar. Hidden until there is one. */
+const SHOW_AFFILIATION = false
+
+const GHL = { src: '/icons/gohighlevel.png', name: 'GoHighLevel' }
+const MAKE = { src: '/icons/tools/make.svg', name: 'Make' }
 const ZAPIER = { src: '/icons/ai/zapier.svg', name: 'Zapier' }
-const DOCKER = { src: '/icons/ai/docker.svg', name: 'Docker' }
+const N8N = { src: '/icons/ai/n8n.svg', name: 'n8n' }
+const WEBHOOKS = { src: '/icons/tools/webhooks.svg', name: 'Webhooks' }
+const GSHEETS = { src: '/icons/tools/google-sheets.svg', name: 'Google Sheets' }
+const AIRTABLE = { src: '/icons/tools/airtable.svg', name: 'Airtable' }
+const GCALENDAR = { src: '/icons/tools/google-calendar.svg', name: 'Google Calendar' }
+const ZOOM = { src: '/icons/tools/zoom.svg', name: 'Zoom' }
+const WORDPRESS = { src: '/icons/tools/wordpress.svg', name: 'WordPress' }
+const CLOUDFLARE = { src: '/icons/ai/cloudflare.svg', name: 'Cloudflare' }
+const DNS = { src: '/icons/tools/dns.svg', name: 'DNS' }
+const META = { src: '/icons/tools/meta.svg', name: 'Meta Business Suite' }
+const CANVA = { src: '/icons/tools/canva.svg', name: 'Canva' }
 const CLAUDE = { src: '/icons/ai/claude-color.svg', name: 'Claude' }
 const CODEX = { src: '/icons/ai/codex.svg', name: 'Codex' }
-const GLM = { src: '/icons/ai/zhipu.svg', name: 'GLM' }
-const QWEN = { src: '/icons/ai/qwen.svg', name: 'Qwen' }
-const HERMES = { src: '/icons/ai/hermes.svg', name: 'Hermes' }
-const NAMECHEAP = { src: '/icons/ai/namecheap.svg', name: 'Namecheap' }
-const CLOUDFLARE = { src: '/icons/ai/cloudflare.svg', name: 'Cloudflare' }
-const GITHUB = { src: '/icons/ai/github.svg', name: 'GitHub' }
-const GWS = { src: '/icons/googleworkspace.svg', name: 'Google Workspace' }
-const SLACK = { src: '/icons/ai/slack-color.svg', name: 'Slack' }
-const FIREFLIES = { src: '/icons/ai/fireflies.png', name: 'Fireflies' }
 
 type Capability = {
   index: string
@@ -38,27 +47,84 @@ type Capability = {
 const CAPABILITIES: Capability[] = [
   {
     index: '01',
-    title: 'Your role 1',
-    marks: [N8N, ZAPIER, DOCKER],
+    title: 'GHL Implementation',
+    marks: [CLOUDFLARE, WORDPRESS, GCALENDAR, ZOOM],
   },
   {
     index: '02',
-    title: 'Your role 2',
-    marks: [CLAUDE, CODEX, GLM, QWEN, HERMES],
+    title: 'CRM & Automation',
+    marks: [GHL, MAKE, ZAPIER, N8N, GSHEETS, AIRTABLE, WEBHOOKS],
   },
   {
     index: '03',
-    title: 'Your role 3',
-    marks: [CLAUDE, CODEX, NAMECHEAP, CLOUDFLARE, GITHUB],
+    title: 'Technical Support',
+    marks: [GHL, WORDPRESS, CLOUDFLARE, DNS, META, CODEX],
   },
   {
     index: '04',
-    title: 'Your role 4',
-    marks: [GWS, SLACK, FIREFLIES],
+    title: 'Marketing Automation',
+    marks: [GHL, MAKE, ZAPIER, META, CANVA, CLAUDE],
   },
 ]
 
+const CERT = {
+  src: '/certificates/marketing-automation-foundations.png',
+  pdf: '/certificates/marketing-automation-foundations.pdf',
+  alt: 'Simplilearn SkillUp certificate of completion: Marketing Automation Foundations, awarded to Keybird N. Evasco on 22 November 2026, certificate code 11066570.',
+  caption: 'Marketing Automation Foundations · Simplilearn SkillUp · 22 Nov 2026 · Code 11066570',
+  w: 1754,
+  h: 1240,
+}
+
+/** The certificate, shown on the page over a dimmed backdrop. Reuses the case-study lightbox styles. */
+function CertLightbox({ onClose }: { onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    requestAnimationFrame(() => closeRef.current?.focus())
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [onClose])
+
+  return createPortal(
+    <div
+      className="cs-lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Marketing Automation Foundations certificate"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+    >
+      <button ref={closeRef} type="button" className="cs-lightbox__btn cs-lightbox__close" onClick={onClose} aria-label="Close">
+        <X size={18} weight="bold" />
+      </button>
+      <figure className="cs-lightbox__figure agrid__cert-figure">
+        <div className="cs-lightbox__scroll">
+          <img src={CERT.src} alt={CERT.alt} width={CERT.w} height={CERT.h} />
+        </div>
+        <figcaption>
+          {CERT.caption} ·{' '}
+          <a className="agrid__cert-pdf" href={CERT.pdf} target="_blank" rel="noopener">
+            Open PDF
+          </a>
+        </figcaption>
+      </figure>
+    </div>,
+    document.body,
+  )
+}
+
 export default function AboutGrid() {
+  const [certOpen, setCertOpen] = useState(false)
+
   return (
     <section className="pgrid agrid" aria-labelledby="about-title">
       <header className="pgrid__head">
@@ -67,24 +133,23 @@ export default function AboutGrid() {
           {`Hi, I’m ${profile.firstName}.`}
         </h1>
         <p className="pgrid__lede">
-          PLACEHOLDER - tell me what to put here: one line on what you do.
+          I’m a GoHighLevel automation specialist for real estate teams and service businesses. I build the systems that answer, score and follow up on every lead, so nobody on your team has to remember to.
         </p>
       </header>
 
       <div className="home__glass agrid__glass">
         <div className="agrid__copy">
           <p className="agrid__lead">
-            Your big statement goes here, in one or two lines.
-            <span> A softer second half that finishes the thought.</span>
+            I’ve done the admin work. Now I automate it.
+            <span> So no lead waits and no client gets forgotten.</span>
           </p>
 
           <p className="agrid__note">
-            <strong>Your company name</strong>, and{' '}
-            <a className="agrid__link" href="#">
-              your product
-            </a>{' '}
-            - PLACEHOLDER - tell me what to put here: two sentences on your company, what
-            you sell or build, and who it is for.
+            <strong>Keybird Evasco</strong> — GoHighLevel Automation Specialist
+            <br />
+            I spent 2 years supporting businesses with their day-to-day operations. That’s
+            why I build automations around
+            how your team actually works, then test every path before a real lead touches it.
           </p>
 
           <ul className="agrid__caps" role="list">
@@ -111,15 +176,28 @@ export default function AboutGrid() {
 
           {/* One plate, two cells sharing a mark / title / meta anatomy. */}
           <div className="agrid__bar">
-            <span className="agrid__cell">
+            <button
+              type="button"
+              className="agrid__cell agrid__cell--btn"
+              onClick={() => setCertOpen(true)}
+              aria-haspopup="dialog"
+              aria-label="View the Marketing Automation Foundations certificate"
+            >
               <span className="agrid__cell-mark agrid__cell-mark--img">
-                <img src="/placeholders/badge.svg" alt="" loading="lazy" decoding="async" />
+                <img
+                  className="agrid__cell-seal"
+                  src="/certificates/simplilearn-seal.png"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
               </span>
               <span className="agrid__cell-copy">
-                <span className="agrid__cell-title">Credential name</span>
-                <span className="agrid__cell-meta">Credential ID</span>
+                <span className="agrid__cell-title">Marketing Automation Foundations</span>
+                <span className="agrid__cell-meta">Simplilearn • ID 11066570</span>
               </span>
-            </span>
+              <MagnifyingGlassPlus className="agrid__cell-go" size={15} weight="bold" aria-hidden="true" />
+            </button>
 
             <span className="agrid__cell">
               <span className="agrid__cell-mark">
@@ -127,10 +205,13 @@ export default function AboutGrid() {
               </span>
               <span className="agrid__cell-copy">
                 <span className="agrid__cell-title">{profile.location}</span>
-                <span className="agrid__cell-meta">Timezone · working hours</span>
+                <span className="agrid__cell-meta">GMT +8 • US hours</span>
               </span>
             </span>
 
+            {/* Reserved: community / affiliation row. Flip SHOW_AFFILIATION and
+                fill in the name, role and link when there is one to show. */}
+            {SHOW_AFFILIATION && (
             <a className="agrid__cell agrid__cell--wide" href="#">
               <span className="agrid__cell-mark agrid__cell-mark--plain">
                 <img src="/placeholders/logo.svg" alt="" loading="lazy" decoding="async" />
@@ -141,13 +222,14 @@ export default function AboutGrid() {
               </span>
               <ArrowUpRight className="agrid__cell-go" size={15} weight="bold" aria-hidden="true" />
             </a>
+            )}
           </div>
         </div>
 
         <div className="agrid__portrait">
           <img
-            src="/avatar.svg"
-            alt="Portrait placeholder"
+            src={profile.about.photoSrc}
+            alt={profile.about.photoAlt}
             loading="eager"
             decoding="async"
             width={400}
@@ -155,6 +237,8 @@ export default function AboutGrid() {
           />
         </div>
       </div>
+      <IntroVideo />
+      {certOpen && <CertLightbox onClose={() => setCertOpen(false)} />}
     </section>
   )
 }

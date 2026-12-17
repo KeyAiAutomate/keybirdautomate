@@ -1,17 +1,22 @@
 import { StrictMode, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import App from './App'
 import Home from '@/components/Home'
 import NotFound from '@/components/NotFound'
 import { restorePerfTier } from '@/lib/perf'
 import { restorePrefs } from '@/lib/a11y'
+import { FEATURES } from '@/data/features'
 
 // Every route but Home is its own chunk: the first visit only pays for Home.
 const ProjectsView = lazy(() => import('@/views/ProjectsView'))
+const CaseStudyView = lazy(() => import('@/views/CaseStudyView'))
 const ServicesView = lazy(() => import('@/views/ServicesView'))
+const PricingGrid = lazy(() => import('@/components/PricingGrid'))
 const ShowcaseView = lazy(() => import('@/views/ShowcaseView'))
 const TestimonialsGrid = lazy(() => import('@/components/TestimonialsGrid'))
+const ResultsGrid = lazy(() => import('@/components/ResultsGrid'))
+const VideosView = lazy(() => import('@/views/VideosView'))
 const AboutGrid = lazy(() => import('@/components/AboutGrid'))
 const ContactGrid = lazy(() => import('@/components/ContactGrid'))
 const Privacy = lazy(() => import('@/components/Privacy'))
@@ -31,10 +36,15 @@ import './styles/rail.css'
 import './styles/home.css'
 import './styles/bento.css'
 import './styles/projects-grid.css'
+import './styles/case-study.css'
+import './styles/results.css'
+import './styles/videos.css'
 import './styles/services-grid.css'
+import './styles/pricing.css'
 import './styles/showcase.css'
 import './styles/testimonials-grid.css'
 import './styles/about-grid.css'
+import './styles/intro-video.css'
 import './styles/contact-grid.css'
 import './styles/boot.css'
 import './styles/credentials.css'
@@ -45,6 +55,10 @@ import './styles/a11y.css'
 import './styles/apple.css'
 // Mobile motion + component pass on top of it (phone shell only).
 import './styles/mobile-pass.css'
+// Fit-or-scroll for the one-screen views, so zoom and short screens never clip.
+import './styles/fit.css'
+// Phone and tablet sizes and alignment.
+import './styles/mobile-fix.css'
 // Last: the perf tiers only ever turn things OFF, so they must win.
 import './styles/perf.css'
 
@@ -65,9 +79,26 @@ createRoot(container).render(
         <Route element={<App />}>
           <Route path="/" element={<Home />} />
           <Route path="/projects" element={<ProjectsView />} />
+          <Route path="/projects/:slug" element={<CaseStudyView />} />
           <Route path="/services" element={<ServicesView />} />
-          <Route path="/showcase" element={<ShowcaseView />} />
-          <Route path="/testimonials" element={<TestimonialsGrid />} />
+          {/* Pricing is on standby (data/features.ts) until it is switched on. */}
+          <Route
+            path="/pricing"
+            element={FEATURES.pricing ? <PricingGrid /> : <Navigate to="/services" replace />}
+          />
+          {/* Showcase is on standby (data/features.ts) until it has real content. */}
+          <Route
+            path="/showcase"
+            element={FEATURES.showcase ? <ShowcaseView /> : <Navigate to="/projects" replace />}
+          />
+          {/* Testimonials is on standby (data/features.ts): its route sends
+              visitors to Results until it is switched back on. */}
+          <Route
+            path="/testimonials"
+            element={FEATURES.testimonials ? <TestimonialsGrid /> : <Navigate to="/results" replace />}
+          />
+          <Route path="/results" element={<ResultsGrid />} />
+          <Route path="/videos" element={<VideosView />} />
           <Route path="/about" element={<AboutGrid />} />
           <Route path="/contact" element={<ContactGrid />} />
         </Route>

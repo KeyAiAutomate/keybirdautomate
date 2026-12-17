@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { PaperPlaneTilt, CheckCircle, WarningCircle, EnvelopeSimple, ArrowUpRight, CaretDown } from '@/components/slab'
 import { FAQS } from '@/data/faqs'
 import { profile } from '@/data/profile'
@@ -17,7 +17,7 @@ import { readLead, submitLead, SubmitError, MAX_NAME, MAX_EMAIL, MAX_MESSAGE, ty
  * client with the message laid out, and the success copy says so.
  */
 
-type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'error'; note: string } | { kind: 'sent'; via: SubmitResult['via'] }
+type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'error'; note: string } | { kind: 'sent'; result: SubmitResult }
 
 /* The plane takes this long to leave the button. The sent state waits for it
    even when the submit itself is instant, so the send is something you see
@@ -25,6 +25,45 @@ type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'error'; note: st
 const FLIGHT_MS = 650
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+
+/** What the contact form invites people to share; shown as the message box's placeholder. */
+const PROMPTS = [
+  "What you're currently doing",
+  "What tools you're using",
+  'What takes up most of your time',
+  "What problems you're experiencing",
+  'What you want your business to improve',
+]
+
+/** The four roles from the About page, listed as what you can be hired for. */
+const AVAILABLE_FOR = ['GHL Implementation', 'CRM & Automation', 'Technical Support', 'Marketing Automation']
+
+/** **bold** spans inside one line of FAQ text. */
+function inline(text: string): ReactNode[] {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith('**') && part.endsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : part,
+  )
+}
+
+/** An FAQ answer: paragraphs split on blank lines, "- " lines as a bullet list (see data/faqs.ts). */
+function FaqAnswer({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/\n\s*\n/).map((block, i) => {
+        const lines = block.split('\n')
+        return lines.every((l) => l.startsWith('- ')) ? (
+          <ul key={i} className="cgrid__faq-list">
+            {lines.map((l) => (
+              <li key={l}>{inline(l.slice(2))}</li>
+            ))}
+          </ul>
+        ) : (
+          <p key={i}>{inline(block)}</p>
+        )
+      })}
+    </>
+  )
+}
 
 export default function ContactGrid() {
   const [status, setStatus] = useState<Status>({ kind: 'idle' })
@@ -45,7 +84,7 @@ export default function ContactGrid() {
     setStatus({ kind: 'sending' })
     try {
       const [result] = await Promise.all([submitLead(lead), wait(FLIGHT_MS)])
-      setStatus({ kind: 'sent', via: result.via })
+      setStatus({ kind: 'sent', result })
     } catch (err) {
       const note = err instanceof SubmitError ? err.message : 'That did not go through. Email me directly instead.'
       setStatus({ kind: 'error', note })
@@ -60,10 +99,11 @@ export default function ContactGrid() {
       <header className="pgrid__head">
         <span className="pgrid__eyebrow">FAQs / Contact</span>
         <h1 className="pgrid__title" id="contact-title">
-          Your contact headline goes here.
+          Tell me where your leads slip through.
         </h1>
         <p className="pgrid__lede">
-          PLACEHOLDER - tell me what to put here: one or two lines inviting people to write and saying what they get back.
+          Slow replies, missed follow-ups, a messy CRM, or onboarding done by hand. You don’t need a
+          perfect system before reaching out. Describe how it works today, and I’ll tell you what I’d fix first.
         </p>
       </header>
 
@@ -96,7 +136,7 @@ export default function ContactGrid() {
                     <CaretDown size={14} weight="bold" className="cgrid__faq-caret" aria-hidden="true" />
                   </button>
                   <div className="cgrid__faq-a" id={`cfaq-${i}`} hidden={!isOpen}>
-                    <p>{f.a}</p>
+                    <FaqAnswer text={f.a} />
                   </div>
                 </li>
               )
@@ -128,19 +168,44 @@ export default function ContactGrid() {
                 <CheckCircle size={30} weight="fill" />
               </span>
               <h2 className="cgrid__done-title">
-                {status.via === 'webhook' ? 'Got it.' : 'Your mail app has it.'}
+                {status.result.via === 'webhook' ? 'Message received. Let’s get you more time back.' : 'One last step: hit send.'}
               </h2>
               <p className="cgrid__done-body">
-                {status.via === 'webhook'
-                  ? 'It is in my inbox and on my phone. You will hear back within one business day.'
-                  : 'The message is laid out and addressed. Press send there and you will hear back within one business day.'}
+                {status.result.via === 'webhook'
+                  ? 'Thanks for reaching out. I’ll look over what you shared and come back with ideas on where automation can take work off your plate, within one business day.'
+                  : `Your message is ready in Gmail${status.result.opened ? ', in the new tab' : ''}. Press send there, and I’ll come back with ideas on where automation can take work off your plate, within one business day.`}
               </p>
+              {status.result.via === 'gmail' && (
+                <p className="cgrid__done-alt">
+                  {status.result.opened ? 'Gmail didn’t open? ' : 'Your browser blocked the new tab. '}
+                  <a href={status.result.gmailHref} target="_blank" rel="noopener noreferrer">
+                    Open it in Gmail
+                  </a>
+                  {' or '}
+                  <a href={status.result.mailtoHref}>use another email app</a>.
+                </p>
+              )}
               <button type="button" className="cgrid__again" onClick={() => setStatus({ kind: 'idle' })}>
-                Write another
+                Send another message
               </button>
             </div>
           ) : (
             <form className={`cgrid__form${busy ? ' is-sending' : ''}`} onSubmit={onSubmit} noValidate>
+              <div className="cgrid__intro">
+                <p className="cgrid__goal">
+                  My goal is not just to automate a task.
+                  <strong> It’s to help you build a system that supports your business as it grows.</strong>
+                </p>
+                <div className="cgrid__avail">
+                  <span className="cgrid__avail-label">Available for</span>
+                  <ul className="cgrid__avail-list" role="list">
+                    {AVAILABLE_FOR.map((r) => (
+                      <li key={r} className="cgrid__avail-chip">{r}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
               {/* Honeypot. Hidden from people and assistive tech; a script that
                   fills every field trips it and the backend can drop the
                   post. autoComplete off so a browser never fills it either. */}
@@ -174,7 +239,7 @@ export default function ContactGrid() {
                   name="message"
                   required
                   maxLength={MAX_MESSAGE}
-                  placeholder="What do you need help with? What are you working with today?"
+                  placeholder={['You can tell me:', ...PROMPTS.map((p) => `• ${p}`)].join('\n')}
                 />
               </label>
 
@@ -197,7 +262,9 @@ export default function ContactGrid() {
                     {status.note}
                   </span>
                 ) : (
-                  <span className="cgrid__hint">Short reassurance line, e.g. your reply time.</span>
+                  <span className="cgrid__hint">
+                    I’ll help you look at the process and find where CRM, automation, or better systems can make a difference.
+                  </span>
                 )}
               </div>
             </form>

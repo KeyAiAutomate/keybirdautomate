@@ -1,0 +1,124 @@
+/* ============================================
+   MOBILE FIX - sizes and alignment below the 1100px shell breakpoint
+   Loaded after the page sheets. Grids that must survive the accessibility
+   text zoom use minmax(min(100%, N), 1fr): media queries see the real
+   viewport, not the zoomed one.
+   ============================================ */
+@media (max-width: 1099px) {
+  /* ---------- Page heads: only the first lines clear the floating menu ---------- */
+  .pgrid__head { padding-right: 0; }
+  .pgrid__eyebrow,
+  .pgrid__title,
+  .rs-head .cs-eyebrow,
+  .rs-head .cs-title,
+  .vw-head .cs-eyebrow,
+  .vw-head .cs-title { padding-right: 56px; }
+  .pgrid__title { overflow-wrap: break-word; }
+  .cs { padding-top: calc(22px + env(safe-area-inset-top, 0px)); }
+  .cs-hero__tags { margin-top: 4px; }
+
+  /* ---------- Home ---------- */
+  .hprofile, .hsocials { margin: 0; }
+  .hprofile__who { flex: 1 1 auto; }
+  .hprofile__avatar { flex: none; }
+  .hprofile__handle { display: flex; flex-direction: column; overflow-wrap: anywhere; }
+  .hstats { margin-top: 16px; }
+  .hsec__link { min-height: 40px; }
+
+  /* ---------- Projects ---------- */
+  .pfilter { overflow-x: auto; scrollbar-width: none; }
+  .pfilter::-webkit-scrollbar { display: none; }
+  .pfilter__btn { flex: 1 0 auto; padding: 0 12px; min-height: 40px; white-space: nowrap; }
+
+  .bento--projects {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    gap: 12px;
+  }
+  .bento--projects .bento__card--wide { grid-column: 1 / -1; }
+  .bento--projects .bento__card { padding: 16px; }
+  .bento--projects .bento__title { font-size: 17px; }
+  .bento--projects .bento__desc { font-size: 13.5px; }
+  .pcard .pcard__desc { display: block; overflow: visible; }
+  .bento--projects .bento__card.pcard .pcard__media {
+    height: auto;
+    max-height: none;
+    margin-top: auto;
+    aspect-ratio: 16 / 10;
+  }
+  .pcard__head { margin-bottom: 14px; }
+  .pcard--cta { min-height: 0; }
+  .bento--projects .pcard__cta-btn { margin-top: 8px; min-height: 44px; padding: 0 18px; font-size: 14px; }
+
+  /* ---------- Services ---------- */
+  .sgrid__proof, .rs-source { min-height: 36px; align-items: center; }
+
+  /* The portrait workflow (Autopilot) sets its own height from its scale. */
+  .autopilot--compact .autopilot__board { overflow: hidden; }
+  .autopilot--compact .autopilot__fit { height: calc(var(--flow-h, 640px) * var(--flow-scale, 1)); }
+  .autopilot--compact .autopilot__flow {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    margin: 0;
+    transform: translateX(-50%) scale(var(--flow-scale, 1));
+    transform-origin: 50% 0;
+  }
+
+  /* ---------- Results ---------- */
+  .rs-projects { grid-template-columns: minmax(0, 1fr); }
+  .rs-project { min-width: 0; }
+  /* One fixed value column, so every label starts on the same line. */
+  .rs-project__list li { grid-template-columns: 112px minmax(0, 1fr); }
+  .hresults__item { min-width: 0; }
+
+  /* ---------- Case study ---------- */
+  .cs-meta > :last-child { grid-column: 1 / -1; }
+  .cs-note { margin-top: -20px !important; }
+  .rs-honest { margin-top: 0 !important; }
+  .cs-title, .cs-h2 { overflow-wrap: break-word; }
+  .cs-hero__shot { aspect-ratio: auto; max-height: 480px; }
+  .cs-hero__shot img { height: auto; }
+
+  .a11y__close { min-width: 40px; min-height: 40px; }
+}
+
+/* Two columns on tablets; a lone last card takes the full row. */
+@media (min-width: 640px) and (max-width: 1099px) {
+  .rs-projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rs-project:last-child:nth-child(odd),
+  .sgrid__service:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .bento--projects .bento__card--wide.pcard .pcard__media { aspect-ratio: 2 / 1; }
+}
+
+@media (max-width: 639px) {
+  .sgrid__offers-head { align-items: flex-start; text-align: left; }
+
+  /* About: title above its tools, instead of two columns fighting for 300px. */
+  .agrid__cap { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 2px; }
+  .agrid__cap-title { order: -1; font-size: 14px; }
+  .agrid__cap-marks { flex-wrap: wrap; }
+  .agrid__cap-index { display: none; }
+
+  /* Screenshots at their own shape: no crop, no letterbox. */
+  .cs-figure .cs-shot { aspect-ratio: auto; max-height: 480px; }
+  .cs-figure .cs-shot img,
+  .cs-figure .cs-shot img.is-whole { height: auto; padding: 0; }
+}
+
+/* Largest text on a phone: side-by-side pairs stack. */
+@media (max-width: 480px) {
+  :root[data-a11y-text='xl'] .rs-project__list li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (max-width: 360px) {
+  .hprofile { gap: 10px; }
+  .hprofile__avatar { width: 44px; height: 44px; }
+  :root[data-a11y-text] .hresults { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Filter: wrap instead of cutting the last tab. */
+@media (max-width: 480px) {
+  :root[data-a11y-text] .pfilter { flex-wrap: wrap; border-radius: 24px; }
+}
+@media (max-width: 359px) {
+  .pfilter { flex-wrap: wrap; border-radius: 24px; }
+}

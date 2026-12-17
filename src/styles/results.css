@@ -1,0 +1,135 @@
+/* ============================================
+   RESULTS - /results (standing in for Testimonials)
+   Built on case-study.css: the .cs page frame, type and CTA. This file adds
+   the headline numbers, the per-project result cards, the Home bento card's
+   stat column and the phone Home results strip.
+   ============================================ */
+.rs-head { display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
+
+/* ---------- Headline numbers ---------- */
+.rs-hero {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rs-big {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: clamp(18px, 1.6vw, 24px);
+  border-radius: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 24px 50px -40px rgba(6, 12, 26, 0.45);
+}
+.rs-big__value {
+  font-size: clamp(36px, 3.4vw, 56px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--orange-ink);
+  font-variant-numeric: tabular-nums;
+}
+.rs-big__label { font-size: 15px; font-weight: 700; line-height: 1.3; color: var(--navy); }
+.rs-big__detail { font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+.rs-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--orange-ink);
+  text-decoration: none;
+}
+.rs-source:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rs-source:focus-visible, .rs-project:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+
+/* ---------- By project ---------- */
+.rs-projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.rs-project {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 18px;
+  color: inherit;
+  text-decoration: none;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  transition: transform var(--dur-med) var(--ease-spring), border-color var(--dur-fast) var(--ease-out);
+}
+.rs-project:hover { transform: translateY(-2px); border-color: var(--orange); }
+.rs-project__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.rs-project__name { font-size: 16px; font-weight: 700; color: var(--navy); }
+.rs-project__list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.rs-project__list li {
+  display: grid;
+  grid-template-columns: minmax(84px, auto) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+}
+.rs-project__list li + li { border-top: 1px solid var(--line); }
+.rs-project__value { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; color: var(--orange-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rs-project__label { font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.rs-project__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+}
+.rs-project:hover .rs-project__link { color: var(--orange-ink); }
+.rs-project__link svg { transition: transform var(--dur-med) var(--ease-spring); }
+.rs-project:hover .rs-project__link svg { transform: translateX(3px); }
+
+.rs-honest { margin-top: 0 !important; }
+
+@media (max-width: 1279px) {
+  .rs-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 599px) {
+  .rs-hero { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Home bento: the Results card ----------
+   Same frame as the Testimonials card (bento__card--quotes): head on the
+   left, a column of results drifting up on the right. */
+.bento__result-value {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--orange-ink);
+  font-variant-numeric: tabular-nums;
+}
+.bento__result-label { font-size: 12px; font-weight: 600; line-height: 1.35; color: var(--navy); }
+
+/* ---------- Phone Home: the results strip ---------- */
+.hresults {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hresults__item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+}
+.hresults__value { font-size: 24px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: var(--orange-ink); }
+.hresults__label { font-size: 12.5px; line-height: 1.4; color: var(--muted); }

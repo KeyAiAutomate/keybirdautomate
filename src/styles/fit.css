@@ -1,0 +1,145 @@
+/* ============================================
+   FIT - fill the viewport when it can, scroll when it cannot
+   Home, Projects, About and Contact were laid out to exactly one panel
+   height with scrolling switched off. That holds on a 1920x1080 monitor at
+   100%, but browser zoom (125%, 150%...) and short laptop screens shrink the
+   viewport in CSS pixels while the content stays the same size, so the cards
+   clipped their own text, the About copy rode up over the page title, and the
+   Contact button landed on the message box.
+
+   The rule now: each of those views is AT LEAST one panel tall (so a big
+   screen looks exactly as designed) and grows past it when its content needs
+   more room, with the panel scrolling. Elastic rows become content-sized as
+   soon as the root height is `auto`, so the only thing left to manage is
+   media whose intrinsic size must never set a row's height - long drifting
+   tracks and large rasters. Those get `contain: size` plus a floor, so they
+   fill whatever room the text leaves and never push the card taller.
+
+   Loaded after the layout sheets, before perf.css.
+   ============================================ */
+@media (min-width: 1100px) {
+  /* The panel scrolls only when the view is taller than it. */
+  .shell__panel[data-fixed='true'] { overflow-y: auto; }
+
+  /* View roots: one panel minimum, content maximum. `.pgrid` also carries
+     About (.agrid) and Contact (.cgrid). */
+  .home,
+  .pgrid {
+    height: auto;
+    min-height: 100%;
+  }
+
+  /* ---------- Home bento ---------- */
+  .bento__reel,
+  .bento__reviews {
+    contain: size;
+    min-height: 140px;
+  }
+  .bento__fan {
+    contain: size;
+    min-height: 120px;
+  }
+  /* The offer list is already a size container (its rows split its height),
+     so it needs a floor that holds five legible rows. */
+  .bento__card--services .bento__offers { min-height: 150px; }
+  .bento__chips { min-height: 72px; }
+  /* The credential pill may wrap in a narrow card: let it grow, not overflow. */
+  .bento__badge-tag {
+    height: auto;
+    min-height: 26px;
+    padding-block: 4px;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  /* ---------- Projects ---------- */
+  .pcard__media {
+    contain: size;
+    min-height: 120px;
+  }
+  /* Narrow cards: a real thumbnail, never a sliver under the text. */
+  .pcard:not(.pcard--wide) .pcard__media { min-height: 90px; }
+
+  /* The rail always fits its screen: the photo gives up height first, then the
+     links, and the copyright sits beside the accessibility button fixed in
+     this corner. Scrolling is only the last resort on very short windows. */
+  .rail { padding: clamp(14px, 3vh, 44px) 30px 28px; }
+  .rail__inner { height: 100%; min-height: 0; }
+  .rail__inner > * { flex-shrink: 0; }
+  .rail__avatar {
+    flex: 0 3 190px;
+    min-height: 48px;
+    width: 100%;
+    aspect-ratio: auto;
+  }
+  .rail__avatar::before { left: 18%; right: 18%; }
+  .rail__avatar img {
+    position: absolute;
+    left: 50%;
+    height: 100%;
+    width: auto;
+    max-width: none;
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+  }
+  .rail__name { margin-top: 12px; }
+  .rail__handle { margin-top: 3px; }
+  .rail__actions { margin-top: 12px; }
+  .rail__nav {
+    flex: 0 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 200px;
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+  .rail__nav ul { flex: 1 1 auto; min-height: 0; }
+  .rail__nav li { flex: 0 1 48px; min-height: 0; }
+  .rail__link { height: 100%; }
+  .rail__copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(48px + 12px);
+    padding: 12px 0 0 60px;
+    border-top: 0;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  /* ---------- About ---------- */
+  .agrid__portrait {
+    contain: size;
+    min-height: 280px;
+  }
+
+  /* ---------- Contact ----------
+     The form sets the sheet's height; the FAQ list scrolls inside whatever
+     height that gives it instead of stretching the dark plate. */
+  .cgrid__faqs {
+    contain: size;
+    min-height: 180px;
+  }
+  .cgrid__field--grow { min-height: 120px; }
+}
+
+/* ---------- Name: one line, the middle initial goes first ---------- */
+.pname,
+.hprofile__name { white-space: nowrap; }
+.rail__name { white-space: nowrap; }
+:root[data-a11y-text] .pname__middle { display: none; }
+@media (max-width: 480px), (min-width: 1100px) and (max-width: 1279px), (min-width: 1100px) and (max-height: 640px) {
+  .pname__middle { display: none; }
+}
+@media (min-width: 1100px) {
+  /* Zoomed text: the button beside the copyright does not zoom, so the inset
+     and height are divided back. */
+  :root[data-a11y-text='lg'] .rail__copy { padding-left: 53px; min-height: 55px; }
+  :root[data-a11y-text='xl'] .rail__copy { padding-left: 48px; min-height: 51px; }
+}
+@media (min-width: 1100px) and (max-height: 480px) {
+  .rail__avatar { display: none; }
+}
+@media (min-width: 1100px) and (max-height: 620px) {
+  :root[data-a11y-text] .rail__avatar { display: none; }
+}

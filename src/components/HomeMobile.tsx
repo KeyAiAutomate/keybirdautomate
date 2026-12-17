@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom'
-import { SealCheck, CaretRight, Play, Stack, Coffee } from '@/components/slab'
+import { SealCheck, CaretRight, Play, Stack, Coffee, ChartLineUp, VideoCamera } from '@/components/slab'
 import { profile } from '@/data/profile'
+import { FEATURES } from '@/data/features'
+import { HEADLINE_RESULTS } from '@/data/results'
+import ProfileName from './ProfileName'
 import QuickMenu from './QuickMenu'
 
 /**
@@ -20,15 +23,35 @@ export function HomeProfile() {
       <img className="hprofile__avatar" src={profile.avatarSrc} alt="" width={56} height={56} />
       <div className="hprofile__who">
         <span className="hprofile__name">
-          {profile.name}
+          <ProfileName />
           <SealCheck size={16} weight="fill" className="hprofile__verified" aria-label={profile.verifiedLabel} />
         </span>
         <span className="hprofile__handle">
-          {profile.handle} · {profile.role}
+          <span>{profile.handle}</span>
+          <span>{profile.role}</span>
         </span>
       </div>
       <QuickMenu className="hprofile__menu" />
     </header>
+  )
+}
+
+/** The rail's social row: the rail is hidden on phones and tablets. */
+export function HomeSocials() {
+  return (
+    <ul className="hsocials" role="list" aria-label="Social profiles">
+      {profile.socials.map(({ label, href, iconPath }) => (
+        <li key={label}>
+          <a className="hsocials__link" href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+            <span
+              className="hsocials__icon"
+              style={{ ['--icon-url' as string]: `url('${iconPath}')` }}
+              aria-hidden="true"
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -46,13 +69,22 @@ export function HomeStats() {
   )
 }
 
-const TILES = [
-  { n: '01', label: 'Projects', to: '/projects', title: 'PLACEHOLDER - projects headline', desc: 'Tell me what to put here.', img: '/placeholders/project-1.jpg' },
-  { n: '02', label: 'Services', to: '/services', title: 'PLACEHOLDER - services headline', desc: 'Tell me what to put here.', Icon: Stack },
-  { n: '03', label: 'Showcase', to: '/showcase', title: 'PLACEHOLDER - your flagship', desc: 'Tell me what to put here.', Icon: Coffee, accent: true },
-  { n: '04', label: 'Testimonials', to: '/testimonials', title: 'PLACEHOLDER - testimonials headline', desc: 'Tell me what to put here.', img: '/placeholders/testimonial-1.jpg' },
-  { n: '05', label: 'About', to: '/about', title: `Hi, I'm ${profile.firstName}.`, desc: 'PLACEHOLDER - one line about you.', img: profile.avatarSrc },
-] as const
+const TILE_LIST = [
+  { label: 'Projects', to: '/projects', title: 'Real builds you can open', desc: 'AI lead scoring, a real estate CRM, booking, onboarding and a live client ticketing system.', img: '/images/projects/rock-rakan/landing-card.webp' },
+  { label: 'Services', to: '/services', title: 'Automations that reply, qualify and book', desc: 'Five services, each backed by a build you can open.', Icon: Stack },
+  { label: 'Videos', to: '/videos', title: 'Watch me build and fix a system', desc: 'A full lead follow-up walkthrough and a real troubleshooting session.', Icon: VideoCamera },
+  // Showcase is on standby (data/features.ts) until it has real content.
+  ...(FEATURES.showcase
+    ? [{ label: 'Showcase', to: '/showcase', title: 'PLACEHOLDER - your flagship', desc: 'Tell me what to put here.', Icon: Coffee, accent: true }]
+    : []),
+  // Testimonials is on standby (data/features.ts); Results takes its tile.
+  FEATURES.testimonials
+    ? { label: 'Testimonials', to: '/testimonials', title: 'PLACEHOLDER - testimonials headline', desc: 'Tell me what to put here.', img: '/placeholders/testimonial-1.jpg' }
+    : { label: 'Results', to: '/results', title: 'Proof you can check', desc: '18/18 AI tests, 15/15 CRM tests, replies in seconds.', Icon: ChartLineUp },
+  { label: 'About', to: '/about', title: `Hi, I'm ${profile.firstName}.`, desc: '2 years inside day-to-day operations. Now I automate them.', img: profile.about.fanSrcs[0] },
+]
+
+const TILES = TILE_LIST.map((t, i) => ({ ...t, n: String(i + 1).padStart(2, '0') }))
 
 export function HomeExplore() {
   return (
@@ -79,26 +111,51 @@ export function HomeExplore() {
         ))}
       </ul>
 
-      {/* A header that links carries its chevron on the title itself. */}
-      <div className="hsec">
-        <h2 className="hsec__title">
-          <Link to="/testimonials" className="hsec__link">
-            What clients say
-            <CaretRight size={16} weight="bold" aria-hidden="true" />
+      {/* Testimonials is on standby (data/features.ts): until it is switched
+          back on, verified results stand in for the client video. */}
+      {FEATURES.testimonials ? (
+        <>
+          {/* A header that links carries its chevron on the title itself. */}
+          <div className="hsec">
+            <h2 className="hsec__title">
+              <Link to="/testimonials" className="hsec__link">
+                What clients say
+                <CaretRight size={16} weight="bold" aria-hidden="true" />
+              </Link>
+            </h2>
+          </div>
+          <Link to="/testimonials" className="hproof" aria-label="Client testimonial. PLACEHOLDER - a one-line teaser for your best testimonial.">
+            <span className="hproof__stage">
+              <img src="/placeholders/testimonial-1.jpg" alt="" loading="lazy" />
+              <span className="hproof__play" aria-hidden="true"><Play size={20} weight="fill" /></span>
+              <span className="hproof__dur" aria-hidden="true">0:00</span>
+            </span>
+            <span className="hproof__copy">
+              <span className="hproof__title">PLACEHOLDER - tell me what to put here: a one-line teaser for your best testimonial.</span>
+              <span className="hproof__meta">PLACEHOLDER - client role</span>
+            </span>
           </Link>
-        </h2>
-      </div>
-      <Link to="/testimonials" className="hproof" aria-label="Client testimonial. PLACEHOLDER - a one-line teaser for your best testimonial.">
-        <span className="hproof__stage">
-          <img src="/placeholders/testimonial-1.jpg" alt="" loading="lazy" />
-          <span className="hproof__play" aria-hidden="true"><Play size={20} weight="fill" /></span>
-          <span className="hproof__dur" aria-hidden="true">0:00</span>
-        </span>
-        <span className="hproof__copy">
-          <span className="hproof__title">PLACEHOLDER - tell me what to put here: a one-line teaser for your best testimonial.</span>
-          <span className="hproof__meta">PLACEHOLDER - client role</span>
-        </span>
-      </Link>
+        </>
+      ) : (
+        <>
+          <div className="hsec">
+            <h2 className="hsec__title">
+              <Link to="/results" className="hsec__link">
+                Verified results
+                <CaretRight size={16} weight="bold" aria-hidden="true" />
+              </Link>
+            </h2>
+          </div>
+          <ul className="hresults" role="list">
+            {HEADLINE_RESULTS.map((r) => (
+              <li key={r.label} className="hresults__item">
+                <span className="hresults__value">{r.value}</span>
+                <span className="hresults__label">{r.label}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </>
   )
 }
