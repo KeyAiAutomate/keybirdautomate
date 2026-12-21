@@ -37,7 +37,7 @@ export const RAIL_LINKS = [
   { label: 'Videos', to: '/videos', Icon: VideoIcon },
   // Pricing is on standby (data/features.ts) until it is switched on.
   ...(FEATURES.pricing ? [{ label: 'Pricing', to: '/pricing', Icon: TagIcon } as const] : []),
-  // Showcase is on standby (data/features.ts) until it has real content.
+  // Showcase can be switched off in data/features.ts.
   ...(FEATURES.showcase ? [{ label: 'Showcase', to: '/showcase', Icon: CupIcon } as const] : []),
   // Testimonials is on standby (data/features.ts); Results takes its slot.
   FEATURES.testimonials

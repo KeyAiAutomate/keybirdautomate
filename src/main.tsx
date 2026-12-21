@@ -86,7 +86,7 @@ createRoot(container).render(
             path="/pricing"
             element={FEATURES.pricing ? <PricingGrid /> : <Navigate to="/services" replace />}
           />
-          {/* Showcase is on standby (data/features.ts) until it has real content. */}
+          {/* Showcase can be switched off in data/features.ts. */}
           <Route
             path="/showcase"
             element={FEATURES.showcase ? <ShowcaseView /> : <Navigate to="/projects" replace />}

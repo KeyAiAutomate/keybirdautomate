@@ -218,3 +218,56 @@
   background: rgba(255, 255, 255, 0.09);
   border-color: rgba(255, 122, 26, 0.45);
 }
+
+/* ==========================================================================
+   Showcase: GHL build log (components/ShowcaseGrid.tsx).
+   Built on the case study styles (case-study.css); only the extras live here.
+   ========================================================================== */
+.sc-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: calc(clamp(40px, 6vh, 72px) * -0.5);
+}
+.sc-index__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--navy);
+  text-decoration: none;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: box-shadow var(--dur-fast, 0.15s) ease, color var(--dur-fast, 0.15s) ease;
+}
+.sc-index__link span { font-size: 11.5px; font-weight: 700; color: var(--orange); font-variant-numeric: tabular-nums; }
+.sc-index__link:hover { box-shadow: inset 0 0 0 1px var(--orange); }
+.sc-index__link:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+
+.sc-module { scroll-margin-top: 96px; }
+.sc-module .cs-section__head .cs-lede { margin-top: 4px; }
+
+.sc-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sc-col__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sc-col__label svg { color: var(--orange); }
+
+/* A lone screenshot gets more room than a third of the row. */
+.sc-gallery--one { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+
+
+/* The hero is a wide page capture with the chat widget in its corner: show it whole. */
+.sc .cs-hero__shot { aspect-ratio: 1600 / 797; align-self: center; }

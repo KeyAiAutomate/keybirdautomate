@@ -73,9 +73,9 @@ const TILE_LIST = [
   { label: 'Projects', to: '/projects', title: 'Real builds you can open', desc: 'AI lead scoring, a real estate CRM, booking, onboarding and a live client ticketing system.', img: '/images/projects/rock-rakan/landing-card.webp' },
   { label: 'Services', to: '/services', title: 'Automations that reply, qualify and book', desc: 'Five services, each backed by a build you can open.', Icon: Stack },
   { label: 'Videos', to: '/videos', title: 'Watch me build and fix a system', desc: 'A full lead follow-up walkthrough and a real troubleshooting session.', Icon: VideoCamera },
-  // Showcase is on standby (data/features.ts) until it has real content.
+  // Showcase can be switched off in data/features.ts.
   ...(FEATURES.showcase
-    ? [{ label: 'Showcase', to: '/showcase', title: 'PLACEHOLDER - your flagship', desc: 'Tell me what to put here.', Icon: Coffee, accent: true }]
+    ? [{ label: 'Showcase', to: '/showcase', title: 'GHL build log', desc: '16 workflows, 37 tests passed', Icon: Coffee, accent: true }]
     : []),
   // Testimonials is on standby (data/features.ts); Results takes its tile.
   FEATURES.testimonials

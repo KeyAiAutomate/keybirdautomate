@@ -13,10 +13,10 @@
  *   2. Set testimonials to true below.
  *   Results stays reachable at /results either way.
  *
- * showcase - STANDBY. The /showcase page (ShowcaseGrid, Flagship) is still
- *   template placeholder copy. While this is false it is left out of the rail
- *   and the phone Home, and /showcase redirects to /projects. Fill in
- *   Flagship.tsx and ShowcaseGrid.tsx, then set it to true.
+ * showcase - ON. The /showcase page is the GHL build log
+ *   (components/ShowcaseGrid.tsx, content in data/showcase.ts). Set it to
+ *   false to hide it: it leaves the rail and the phone Home, and /showcase
+ *   redirects to /projects. (Flagship.tsx is the old template mock, unused.)
  *
  * pricing - STANDBY. The /pricing page (components/PricingGrid.tsx,
  *   data/pricing.ts, styles/pricing.css) is built and kept, but hidden. While
@@ -26,6 +26,6 @@
  */
 export const FEATURES = {
   testimonials: false,
-  showcase: false,
+  showcase: true,
   pricing: false,
 } as const
