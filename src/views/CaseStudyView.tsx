@@ -12,6 +12,7 @@ import {
   XCircle,
 } from '@/components/slab'
 import Lightbox from '@/components/Lightbox'
+import SectionNav, { type SectionNavItem } from '@/components/SectionNav'
 import { caseStudies, findCaseStudy, type CaseStudy } from '@/data/case-studies'
 
 /**
@@ -36,6 +37,16 @@ function useMeta(c: CaseStudy | undefined) {
 }
 
 /* ---------- Sections ---------- */
+
+/** The sections every case study has, in page order, for the sticky bar. */
+const NAV_ITEMS: SectionNavItem[] = [
+  { id: 'cs-problem', label: 'The problem' },
+  { id: 'cs-solution', label: 'What I built' },
+  { id: 'cs-before-after', label: 'Before & after' },
+  { id: 'cs-proof', label: 'Proof' },
+  { id: 'cs-testing', label: 'Testing' },
+  { id: 'cs-benefits', label: 'What you get' },
+]
 
 function SectionHead({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
@@ -142,8 +153,11 @@ export default function CaseStudyView() {
         ))}
       </ul>
 
+      {/* ---------- Sticky section bar: highlights the section being read ---------- */}
+      <SectionNav items={NAV_ITEMS} label="Sections of this case study" resetKey={c.slug} />
+
       {/* ---------- Problem ---------- */}
-      <section className="cs-section">
+      <section id="cs-problem" className="cs-section snav-target">
         <SectionHead eyebrow="The problem" title="What was going wrong" />
         <div className="cs-pains">
           {c.pains.map((p) => (
@@ -167,7 +181,7 @@ export default function CaseStudyView() {
       </section>
 
       {/* ---------- Solution ---------- */}
-      <section className="cs-section">
+      <section id="cs-solution" className="cs-section snav-target">
         <SectionHead eyebrow="The solution" title="What I built" />
         <div className="cs-split">
           <ul className="cs-built">
@@ -193,7 +207,7 @@ export default function CaseStudyView() {
       </section>
 
       {/* ---------- Before / after ---------- */}
-      <section className="cs-section">
+      <section id="cs-before-after" className="cs-section snav-target">
         <SectionHead eyebrow="Before and after" title="What changes day to day" />
         <div className="cs-ba" role="table" aria-label="Before and after">
           <div className="cs-ba__row cs-ba__row--head" role="row">
@@ -216,7 +230,7 @@ export default function CaseStudyView() {
       </section>
 
       {/* ---------- Proof ---------- */}
-      <section className="cs-section">
+      <section id="cs-proof" className="cs-section snav-target">
         <SectionHead eyebrow="Proof" title="See it working" />
         <div className="cs-gallery">
           {c.proof.map((s, i) => (
@@ -243,7 +257,7 @@ export default function CaseStudyView() {
       </section>
 
       {/* ---------- Testing ---------- */}
-      <section className="cs-section">
+      <section id="cs-testing" className="cs-section snav-target">
         <SectionHead eyebrow="Testing" title="Tested before it reaches your customers" />
         <div className="cs-split">
           <p className="cs-testing">{c.testing.summary}</p>
@@ -256,7 +270,7 @@ export default function CaseStudyView() {
       </section>
 
       {/* ---------- Benefits ---------- */}
-      <section className="cs-section">
+      <section id="cs-benefits" className="cs-section snav-target">
         <SectionHead eyebrow="For your business" title="What you get" />
         <div className="cs-benefits">
           {c.benefits.map((b) => (

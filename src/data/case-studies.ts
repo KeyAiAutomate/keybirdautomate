@@ -122,8 +122,8 @@ export const caseStudies: CaseStudy[] = [
       { src: img('rock-rakan', 'solo-entry-page'), alt: 'Solo entry registration page', caption: 'Solo Entry page with the embedded entry form and $300 payment.', w: 1600, h: 2167 },
       { src: img('rock-rakan', 'ga-checkout'), alt: 'General Admission checkout with ticket prices', caption: 'One-step General Admission checkout through Stripe (shown in test mode).', w: 1600, h: 992 },
       { src: img('rock-rakan', 'ticket-email'), alt: 'Ticket confirmation email with ticket number', caption: 'The ticket email in Gmail, with a unique number and an Add to Calendar button.', w: 832, h: 1330 },
-      { src: img('rock-rakan', 'ga-ticket-workflow'), alt: 'GoHighLevel workflow that assigns ticket numbers', caption: 'The workflow that assigns the ticket number and sends the email.', w: 1600, h: 1776 },
-      { src: img('rock-rakan', 'reminder-workflow'), alt: 'Contestant reminder workflow', caption: 'Contestant reminders, each one waiting for a fixed date before the show.', w: 1600, h: 3219 },
+      { src: img('rock-rakan', 'ga-ticket-workflow'), alt: 'GoHighLevel workflow that assigns ticket numbers', caption: 'The workflow that assigns the ticket number and sends the email.', w: 2283, h: 2534 },
+      { src: img('rock-rakan', 'reminder-workflow'), alt: 'Contestant reminder workflow', caption: 'Contestant reminders, each one waiting for a fixed date before the show.', w: 1754, h: 3529 },
       { src: img('rock-rakan', 'ticket-numbers'), alt: 'Printable tickets with numbers', caption: 'Printable tickets from the same design set, five per page.', w: 1545, h: 2000 },
     ],
     testing: {
@@ -160,8 +160,8 @@ export const caseStudies: CaseStudy[] = [
       src: img('lead-to-appointment', 'pipeline-board'),
       alt: 'GoHighLevel pipeline board with leads in each stage',
       caption: 'One pipeline shows every lead and where it stands.',
-      w: 1600,
-      h: 745,
+      w: 1712,
+      h: 797,
     },
     summary:
       'Small firms lose leads when the owner is busy doing client work. This system answers every inquiry instantly, follows up on day 1, 3 and 7, lets prospects book their own consultation, and handles cancellations and no-shows, all inside GoHighLevel.',
@@ -202,10 +202,10 @@ export const caseStudies: CaseStudy[] = [
       { before: 'Clients get "thanks for your interest" emails', after: 'Existing clients are routed to a person' },
     ],
     proof: [
-      { src: img('lead-to-appointment', 'intake-workflow'), alt: 'Inquiry intake workflow', caption: 'The intake workflow: source, data check, existing-client check, owner, card, task and reply.', w: 1600, h: 4829 },
+      { src: img('lead-to-appointment', 'intake-workflow'), alt: 'Inquiry intake workflow', caption: 'The intake workflow: source, data check, existing-client check, owner, card, task and reply.', w: 1939, h: 5852 },
       { src: img('lead-to-appointment', 'follow-up-workflow'), alt: 'Lead follow-up workflow', caption: 'Day 1, 3 and 7 follow-ups, then Nurture if there is still no reply.', w: 736, h: 4317 },
       { src: img('lead-to-appointment', 'appointments-booked'), alt: 'Appointment list with statuses', caption: 'Booked consultations with their outcomes: confirmed, showed, cancelled and no-show.', w: 1600, h: 820 },
-      { src: img('lead-to-appointment', 'appointment-emails'), alt: 'Consultation confirmation email', caption: 'The confirmation email with the meeting link and what to expect.', w: 1600, h: 694 },
+      { src: img('lead-to-appointment', 'appointment-emails'), alt: 'Consultation confirmation email', caption: 'The confirmation email with the meeting link and what to expect.', w: 1777, h: 771 },
       { src: img('lead-to-appointment', 'bug-found'), alt: 'Execution log filtered to errors', caption: 'Testing caught errors before launch. After the fix, later leads ran clean.', w: 1082, h: 637 },
     ],
     testing: {
@@ -286,7 +286,7 @@ export const caseStudies: CaseStudy[] = [
     proof: [
       { src: img('ai-lead-qualification', 'ai-note'), alt: 'AI qualification note on a contact', caption: 'The AI note on the contact: temperature, score, summary and next step.', w: 318, h: 548 },
       { src: img('ai-lead-qualification', 'hot-alert'), alt: 'Hot lead alert email to an agent', caption: 'The agent alert for a Hot lead (score 97), with what to say on the call.', w: 860, h: 262 },
-      { src: img('ai-lead-qualification', 'pipeline'), alt: 'Pipeline with Hot, Warm, Cold and Needs Review stages', caption: 'Leads routed into Hot, Warm, Cold and Needs Review stages.', w: 1600, h: 747 },
+      { src: img('ai-lead-qualification', 'pipeline'), alt: 'Pipeline with Hot, Warm, Cold and Needs Review stages', caption: 'Leads routed into Hot, Warm, Cold and Needs Review stages.', w: 1697, h: 792 },
       { src: img('ai-lead-qualification', 'ai-score'), alt: 'Structured AI scoring output', caption: 'The structured answer Claude returns for a Hot buyer.', w: 387, h: 287 },
       { src: img('ai-lead-qualification', 'fair-housing-test'), alt: 'Fair housing test result', caption: 'Fair-housing test: the summary stays clean of protected details.', w: 322, h: 545 },
       { src: img('ai-lead-qualification', 'watchdog-logs'), alt: 'Watchdog workflow execution logs', caption: 'The watchdog catches a failed AI call and sends the lead to a person.', w: 1337, h: 786 },
@@ -326,8 +326,8 @@ export const caseStudies: CaseStudy[] = [
       src: img('client-onboarding', 'make-scenario'),
       alt: 'Make scenario creating a Drive folder, a Client Brief and a tracker row',
       caption: 'Make creates the folder, writes the Client Brief and updates the tracker.',
-      w: 1600,
-      h: 823,
+      w: 1822,
+      h: 937,
     },
     summary:
       'When a new client says yes, this system does the welcome work for the team. It sends the welcome email and onboarding form, reminds the client if they forget, then creates their Google Drive folder, writes a ready-to-read Client Brief, adds them to the tracker, assigns the team tasks and sends a kickoff booking link.',
@@ -368,10 +368,10 @@ export const caseStudies: CaseStudy[] = [
       { before: 'Kickoff link sometimes forgotten', after: 'Every client gets the booking link' },
     ],
     proof: [
-      { src: img('client-onboarding', 'onboarding-form'), alt: 'Client onboarding form', caption: 'The onboarding form, including the "no passwords" message.', w: 1600, h: 1607 },
-      { src: img('client-onboarding', 'client-brief'), alt: 'Client Brief generated in Google Docs', caption: 'A Client Brief written automatically from the form answers.', w: 1600, h: 761 },
+      { src: img('client-onboarding', 'onboarding-form'), alt: 'Client onboarding form', caption: 'The onboarding form, including the "no passwords" message.', w: 1920, h: 1928 },
+      { src: img('client-onboarding', 'client-brief'), alt: 'Client Brief generated in Google Docs', caption: 'A Client Brief written automatically from the form answers.', w: 1907, h: 907 },
       { src: img('client-onboarding', 'team-email'), alt: 'New client ready email to the team', caption: 'The team email with next steps for each person. Links hidden for privacy.', w: 890, h: 690 },
-      { src: img('client-onboarding', 'pipeline'), alt: 'Client onboarding pipeline', caption: 'The onboarding pipeline shows which clients are waiting on what.', w: 1600, h: 723 },
+      { src: img('client-onboarding', 'pipeline'), alt: 'Client onboarding pipeline', caption: 'The onboarding pipeline shows which clients are waiting on what.', w: 1720, h: 777 },
       { src: img('client-onboarding', 'gohighlevel-workflow'), alt: 'GoHighLevel onboarding workflow', caption: 'The GoHighLevel workflow that saves answers and hands off to Make.', w: 1549, h: 3892 },
     ],
     testing: {
@@ -408,8 +408,8 @@ export const caseStudies: CaseStudy[] = [
       src: img('real-estate-crm', 'dashboard'),
       alt: 'Lead overview dashboard',
       caption: 'The broker sees leads by stage, by source, and won versus lost.',
-      w: 1600,
-      h: 1047,
+      w: 1718,
+      h: 1124,
     },
     summary:
       'Crestline’s leads lived in six places, so some were called twice and others never. I built one GoHighLevel CRM where every lead enters the same way, is assigned fairly, gets a Hot, Warm or Cold label, and moves through the pipeline as agents log their calls, plus a 1-hour alert when nobody has called.',
@@ -450,12 +450,12 @@ export const caseStudies: CaseStudy[] = [
       { before: '20 messy rows with duplicates', after: '15 clean leads imported, duplicates left out' },
     ],
     proof: [
-      { src: img('real-estate-crm', 'pipeline'), alt: 'Six-stage pipeline board', caption: 'Test leads across all six stages, with one deal marked Won.', w: 1600, h: 816 },
-      { src: img('real-estate-crm', 'intake-workflow'), alt: 'Intake and assignment workflow', caption: 'Intake sorts every lead into one of four paths: no contact info, renter, seller or buyer.', w: 1600, h: 1944 },
-      { src: img('real-estate-crm', 'agent-tasks'), alt: 'Agent task list', caption: "A buyer's agent's task list. Every assigned lead has a next step.", w: 1600, h: 782 },
-      { src: img('real-estate-crm', 'sheets-cleanup'), alt: 'Google Sheets lead cleanup', caption: 'The old list cleaned in Sheets. Duplicates and unusable rows are flagged.', w: 1600, h: 654 },
-      { src: img('real-estate-crm', 'speed-check-log'), alt: 'Speed check workflow log', caption: 'A lead not called in time is tagged, and the broker is alerted with a task.', w: 1600, h: 847 },
-      { src: img('real-estate-crm', 'contact-record'), alt: 'Contact record with tags and owner', caption: 'A contact with its owner, temperature and source tags.', w: 1600, h: 780 },
+      { src: img('real-estate-crm', 'pipeline'), alt: 'Six-stage pipeline board', caption: 'Test leads across all six stages, with one deal marked Won.', w: 1710, h: 872 },
+      { src: img('real-estate-crm', 'intake-workflow'), alt: 'Intake and assignment workflow', caption: 'Intake sorts every lead into one of four paths: no contact info, renter, seller or buyer.', w: 2547, h: 3095 },
+      { src: img('real-estate-crm', 'agent-tasks'), alt: 'Agent task list', caption: "A buyer's agent's task list. Every assigned lead has a next step.", w: 1692, h: 827 },
+      { src: img('real-estate-crm', 'sheets-cleanup'), alt: 'Google Sheets lead cleanup', caption: 'The old list cleaned in Sheets. Duplicates and unusable rows are flagged.', w: 1912, h: 782 },
+      { src: img('real-estate-crm', 'speed-check-log'), alt: 'Speed check workflow log', caption: 'A lead not called in time is tagged, and the broker is alerted with a task.', w: 1920, h: 1016 },
+      { src: img('real-estate-crm', 'contact-record'), alt: 'Contact record with tags and owner', caption: 'A contact with its owner, temperature and source tags.', w: 1666, h: 812 },
     ],
     testing: {
       summary: 'All 15 test cases passed with sample data: assignment, temperature, bad and repeat data, follow-up, bookings and outcomes, and the old data import. Testing caught 2 issues, fixed before sign-off.',
