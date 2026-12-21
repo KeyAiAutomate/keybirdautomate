@@ -343,6 +343,14 @@
 [data-theme='dark'] .cgrid__submit svg:first-child { color: #0B1120; }
 [data-theme='dark'] .cgrid__submit:hover { background: #FF8F3D; }
 .cgrid__hint { font-size: clamp(11.5px, 0.75vw, 13px); color: var(--muted); }
+.cgrid__privacy {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--orange) 55%, transparent);
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+.cgrid__privacy:hover { color: var(--orange-ink); }
 .cgrid__status {
   display: inline-flex;
   align-items: center;

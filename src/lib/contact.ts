@@ -3,17 +3,18 @@ import { profile } from '@/data/profile'
 /**
  * Contact submission.
  *
- * Out of the box there is no backend: submitLead() opens a Gmail compose
- * window in a new tab, addressed to profile.email (src/data/profile.ts) with
- * the subject and message filled in. The result also carries a mailto: link
- * so the sent screen can offer any other mail app as a fallback.
+ * In production the form posts to VITE_CONTACT_ENDPOINT (.env.production:
+ * /api/contact, the Vercel function in api/contact.js that emails the inquiry
+ * to Gmail through Resend). It answers 2xx when sent, or 400 { "error": "..." } for a
+ * field the visitor can fix, which is shown as-is.
  *
- * To wire a real backend (Formspree, a serverless function, a webhook...):
- *   1. Set VITE_CONTACT_ENDPOINT in .env.production to the URL that accepts
- *      a JSON POST of the Lead type below.
- *   2. Have it answer 2xx on success, or a non-2xx with { "error": "..." }
- *      and that sentence is shown to the visitor as-is.
- * With the variable unset the Gmail path below is used instead.
+ * Any other failure (Resend down, the function not configured, no network) must
+ * not lose the lead: the result falls back to an email the visitor sends
+ * themselves, with `fallback: true` so the sent screen explains why.
+ *
+ * With the variable unset (npm run dev) there is no backend at all, and the
+ * form opens a Gmail compose window in a new tab, addressed to profile.email,
+ * with a mailto: link for any other mail app.
  */
 
 export const ENDPOINT: string = import.meta.env.VITE_CONTACT_ENDPOINT ?? ''
@@ -48,7 +49,7 @@ export type Lead = {
 
 export type SubmitResult =
   | { via: 'webhook' }
-  | { via: 'gmail'; gmailHref: string; mailtoHref: string; opened: boolean }
+  | { via: 'gmail'; gmailHref: string; mailtoHref: string; opened: boolean; fallback?: boolean }
 
 /** Read, trim, cap and sanitise the four fields. Returns null if a required
  *  field is missing or the email does not look like one. */
@@ -64,20 +65,8 @@ export function readLead(data: FormData): Lead | null {
 
 export class SubmitError extends Error {}
 
-export async function submitLead(lead: Lead): Promise<SubmitResult> {
-  if (ENDPOINT) {
-    const res = await fetch(ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(lead),
-    })
-    if (!res.ok) {
-      const body = await res.json().catch(() => null)
-      throw new SubmitError(body?.error || `The server answered ${res.status}.`)
-    }
-    return { via: 'webhook' }
-  }
-
+/** The visitor's own email, pre-written: a Gmail link and a mailto: link. */
+function emailLinks(lead: Lead) {
   const subject = `Project inquiry from ${lead.firstName} ${lead.lastName}`
   const body = [`Name: ${lead.firstName} ${lead.lastName}`, `Email: ${lead.email}`, '', lead.message].join('\n')
   // encodeURIComponent on every value blocks header injection (CR/LF) and
@@ -85,8 +74,35 @@ export async function submitLead(lead: Lead): Promise<SubmitResult> {
   const to = encodeURIComponent(RECIPIENT)
   const su = encodeURIComponent(subject)
   const bd = encodeURIComponent(body)
-  const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${su}&body=${bd}`
-  const mailtoHref = `mailto:${to}?subject=${su}&body=${bd}`
+  return {
+    gmailHref: `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${su}&body=${bd}`,
+    mailtoHref: `mailto:${to}?subject=${su}&body=${bd}`,
+  }
+}
+
+export async function submitLead(lead: Lead): Promise<SubmitResult> {
+  if (ENDPOINT) {
+    let res: Response | null = null
+    try {
+      res = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(lead),
+      })
+    } catch {
+      // No network or the request was blocked: fall through to email.
+    }
+    if (res?.ok) return { via: 'webhook' }
+    if (res?.status === 400) {
+      const body = await res.json().catch(() => null)
+      throw new SubmitError(body?.error || 'Check the form and try again.')
+    }
+    // After an await a new tab would be blocked, so none is opened: the sent
+    // screen shows the links to press instead.
+    return { via: 'gmail', ...emailLinks(lead), opened: false, fallback: true }
+  }
+
+  const { gmailHref, mailtoHref } = emailLinks(lead)
   // Runs before any await, so it still counts as the click that sent the
   // form and popup blockers let the tab through. If one blocks it anyway,
   // the sent screen shows the same link to press by hand.

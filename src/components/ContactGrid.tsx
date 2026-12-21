@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { PaperPlaneTilt, CheckCircle, WarningCircle, EnvelopeSimple, ArrowUpRight, CaretDown } from '@/components/slab'
 import { FAQS } from '@/data/faqs'
 import { profile } from '@/data/profile'
@@ -173,9 +174,20 @@ export default function ContactGrid() {
               <p className="cgrid__done-body">
                 {status.result.via === 'webhook'
                   ? 'Thanks for reaching out. I’ll look over what you shared and come back with ideas on where automation can take work off your plate, within one business day.'
-                  : `Your message is ready in Gmail${status.result.opened ? ', in the new tab' : ''}. Press send there, and I’ll come back with ideas on where automation can take work off your plate, within one business day.`}
+                  : status.result.fallback
+                    ? 'My form couldn’t send your message just now, so it’s ready to send by email instead. Open it below, press send, and I’ll come back with ideas on where automation can take work off your plate, within one business day.'
+                    : `Your message is ready in Gmail${status.result.opened ? ', in the new tab' : ''}. Press send there, and I’ll come back with ideas on where automation can take work off your plate, within one business day.`}
               </p>
-              {status.result.via === 'gmail' && (
+              {status.result.via === 'gmail' && status.result.fallback && (
+                <p className="cgrid__done-alt">
+                  <a href={status.result.gmailHref} target="_blank" rel="noopener noreferrer">
+                    Send it with Gmail
+                  </a>
+                  {' or '}
+                  <a href={status.result.mailtoHref}>use another email app</a>.
+                </p>
+              )}
+              {status.result.via === 'gmail' && !status.result.fallback && (
                 <p className="cgrid__done-alt">
                   {status.result.opened ? 'Gmail didn’t open? ' : 'Your browser blocked the new tab. '}
                   <a href={status.result.gmailHref} target="_blank" rel="noopener noreferrer">
@@ -263,7 +275,8 @@ export default function ContactGrid() {
                   </span>
                 ) : (
                   <span className="cgrid__hint">
-                    I’ll help you look at the process and find where CRM, automation, or better systems can make a difference.
+                    I’ll help you look at the process and find where CRM, automation, or better systems can make a difference.{' '}
+                    <Link to="/privacy" className="cgrid__privacy">How I handle your details</Link>
                   </span>
                 )}
               </div>
