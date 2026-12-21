@@ -397,6 +397,7 @@
   inset: 0;
   z-index: 8000;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: clamp(16px, 4vw, 56px) clamp(16px, 6vw, 96px);
   background: rgba(4, 7, 15, 0.86);
@@ -415,13 +416,35 @@
 }
 .cs-lightbox__scroll {
   min-height: 0;
+  min-width: 0;
   max-height: calc(100dvh - 2 * clamp(16px, 4vw, 56px) - 60px);
   overflow: auto;
   border-radius: 12px;
   background: #FFFFFF;
   overscroll-behavior: contain;
 }
-.cs-lightbox__scroll img { display: block; width: 100%; height: auto; max-width: none; margin: 0 auto; }
+/* Never wider than the image's own pixels, so small screenshots are not
+   stretched and blurred. Big ones fit the box; a click shows them at 100%. */
+.cs-lightbox__scroll img { display: block; width: auto; height: auto; max-width: 100%; margin: 0 auto; }
+.cs-lightbox__scroll img.can-zoom { cursor: zoom-in; }
+.cs-lightbox__scroll.is-zoomed img { max-width: none; cursor: zoom-out; }
+.cs-lightbox__zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 12px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+}
+.cs-lightbox__zoom:hover { background: rgba(255, 255, 255, 0.24); }
+.cs-lightbox__zoom:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
 .cs-lightbox figcaption { font-size: 14px; line-height: 1.5; color: rgba(237, 240, 246, 0.85); text-align: center; }
 .cs-lightbox__count { margin-right: 10px; font-weight: 700; color: var(--orange); font-variant-numeric: tabular-nums; }
 .cs-lightbox__btn {

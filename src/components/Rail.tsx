@@ -9,7 +9,7 @@ import {
   FolderIcon,
   StackIcon,
   TagIcon,
-  CupIcon,
+  CaseIcon,
   StarIcon,
   ChartIcon,
   VideoIcon,
@@ -38,7 +38,7 @@ export const RAIL_LINKS = [
   // Pricing is on standby (data/features.ts) until it is switched on.
   ...(FEATURES.pricing ? [{ label: 'Pricing', to: '/pricing', Icon: TagIcon } as const] : []),
   // Showcase can be switched off in data/features.ts.
-  ...(FEATURES.showcase ? [{ label: 'Showcase', to: '/showcase', Icon: CupIcon } as const] : []),
+  ...(FEATURES.showcase ? [{ label: 'Showcase', to: '/showcase', Icon: CaseIcon } as const] : []),
   // Testimonials is on standby (data/features.ts); Results takes its slot.
   FEATURES.testimonials
     ? { label: 'Testimonials', to: '/testimonials', Icon: StarIcon }

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { SealCheck, CaretRight, Play, Stack, Coffee, ChartLineUp, VideoCamera } from '@/components/slab'
+import { SealCheck, CaretRight, Play, Stack, Briefcase, ChartLineUp, VideoCamera } from '@/components/slab'
 import { profile } from '@/data/profile'
 import { FEATURES } from '@/data/features'
 import { HEADLINE_RESULTS } from '@/data/results'
@@ -75,7 +75,7 @@ const TILE_LIST = [
   { label: 'Videos', to: '/videos', title: 'Watch me build and fix a system', desc: 'A full lead follow-up walkthrough and a real troubleshooting session.', Icon: VideoCamera },
   // Showcase can be switched off in data/features.ts.
   ...(FEATURES.showcase
-    ? [{ label: 'Showcase', to: '/showcase', title: 'GHL build log', desc: '16 workflows, 37 tests passed', Icon: Coffee, accent: true }]
+    ? [{ label: 'Showcase', to: '/showcase', title: 'GHL build log', desc: '16 workflows, 37 tests passed', Icon: Briefcase, accent: true }]
     : []),
   // Testimonials is on standby (data/features.ts); Results takes its tile.
   FEATURES.testimonials

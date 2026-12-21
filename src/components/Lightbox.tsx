@@ -1,15 +1,22 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { CaretLeft, CaretRight, X } from '@/components/slab'
+import { CaretLeft, CaretRight, MagnifyingGlassMinus, MagnifyingGlassPlus, X } from '@/components/slab'
 import type { Shot } from '@/data/case-studies'
 
 /**
  * Full-screen screenshot viewer, shared by the case studies and the Showcase.
- * Escape closes it, the arrow keys step through the set.
+ * Escape closes it, the arrow keys step through the set. An image is never
+ * stretched past its own pixels; one bigger than the box can be viewed at 100%.
  */
 export default function Lightbox({ shots, index, onClose, onStep }: { shots: Shot[]; index: number; onClose: () => void; onStep: (d: number) => void }) {
   const closeRef = useRef<HTMLButtonElement>(null)
   const shot = shots[index]
+  // Keyed by src, so stepping to another screenshot starts fitted again.
+  const [fitsSrc, setFitsSrc] = useState<string | null>(null)
+  const [zoomSrc, setZoomSrc] = useState<string | null>(null)
+  const canZoom = fitsSrc !== shot.src
+  const zoomed = zoomSrc === shot.src
+  const toggleZoom = () => setZoomSrc(zoomed ? null : shot.src)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -50,14 +57,31 @@ export default function Lightbox({ shots, index, onClose, onStep }: { shots: Sho
         </>
       )}
       <figure className="cs-lightbox__figure">
-        <div className="cs-lightbox__scroll">
-          <img src={shot.src} alt={shot.alt} width={shot.w} height={shot.h} />
+        <div className={`cs-lightbox__scroll${zoomed ? ' is-zoomed' : ''}`}>
+          <img
+            src={shot.src}
+            alt={shot.alt}
+            width={shot.w}
+            height={shot.h}
+            className={canZoom ? 'can-zoom' : undefined}
+            onLoad={(e) => {
+              // Already shown at full size: nothing to zoom into.
+              if (e.currentTarget.clientWidth >= shot.w - 2) setFitsSrc(shot.src)
+            }}
+            onClick={canZoom ? toggleZoom : undefined}
+          />
         </div>
         <figcaption>
           <span className="cs-lightbox__count">
             {index + 1} / {shots.length}
           </span>
           {shot.caption}
+          {canZoom && (
+            <button type="button" className="cs-lightbox__zoom" onClick={toggleZoom} aria-pressed={zoomed}>
+              {zoomed ? <MagnifyingGlassMinus size={14} weight="bold" aria-hidden="true" /> : <MagnifyingGlassPlus size={14} weight="bold" aria-hidden="true" />}
+              {zoomed ? 'Fit to screen' : 'View at 100%'}
+            </button>
+          )}
         </figcaption>
       </figure>
     </div>,

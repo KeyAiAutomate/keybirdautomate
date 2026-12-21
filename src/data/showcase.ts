@@ -29,8 +29,8 @@ export const SHOWCASE_TOOLS: Tool[] = [
 
 export const SHOWCASE_HERO = img(
   'chat-widget-live',
-  1600,
-  797,
+  1882,
+  937,
   'Oakridge Realty landing page with the Ava chat widget open',
   'The Oakridge funnel page I built, live with the Ava chat bot.',
 )
@@ -45,6 +45,8 @@ export const SHOWCASE_STATS = [
 export type Module = {
   id: string
   index: string
+  /** Label in the sticky section bar: one or two words. */
+  nav: string
   /** Short label above the title. */
   area: string
   title: string
@@ -58,6 +60,7 @@ export type Module = {
 export const MODULES: Module[] = [
   {
     id: 'setup',
+    nav: 'Setup & email',
     index: '01',
     area: 'Account setup & email',
     title: 'A sub-account that is ready for real leads',
@@ -75,12 +78,13 @@ export const MODULES: Module[] = [
     ],
     shots: [
       img('setup-pipeline', 1516, 892, 'Oakridge Leads pipeline stages', 'The Oakridge Leads pipeline, one stage for every step of the deal.'),
-      img('email-domain', 1600, 913, 'Domains page with keybirdautomates.com connected', 'The sending domain connected, with DNS managed in Cloudflare.'),
-      img('mail-tester', 1600, 2781, 'mail-tester result of 9.5 out of 10', 'mail-tester: 9.5/10. The missing half point was only the brand-new domain.'),
+      img('email-domain', 1920, 1096, 'Domains page with keybirdautomates.com connected', 'The sending domain connected, with DNS managed in Cloudflare.'),
+      img('mail-tester', 1920, 3337, 'mail-tester result of 9.5 out of 10', 'mail-tester: 9.5/10. The missing half point was only the brand-new domain.'),
     ],
   },
   {
     id: 'funnel',
+    nav: 'Funnel',
     index: '02',
     area: 'Funnel & form',
     title: 'A consultation funnel that captures clean data',
@@ -93,10 +97,11 @@ export const MODULES: Module[] = [
       'Thank-you page with the calendar, and a privacy policy page',
     ],
     fixed: ['The SMS consent box was not saving to the SMS Consent field, so no lead could get a text. Fixed it in the form builder and re-tested'],
-    shots: [img('funnel-landing', 1600, 5720, 'Full Oakridge Realty landing page', 'The full landing page, from the headline to the form and FAQs.')],
+    shots: [img('funnel-landing', 1920, 6864, 'Full Oakridge Realty landing page', 'The full landing page, from the headline to the form and FAQs.')],
   },
   {
     id: 'lead-system',
+    nav: 'Workflows',
     index: '03',
     area: 'Workflows',
     title: '9 workflows, from first inquiry to review request',
@@ -116,13 +121,14 @@ export const MODULES: Module[] = [
       'The review emails went out with a blank link. I re-inserted the merge field and re-tested until the link worked',
     ],
     shots: [
-      img('or01-intake-workflow', 1600, 2227, 'OR 01 New Lead Intake workflow canvas', 'OR 01: every action is named, so the execution log reads like plain English.'),
-      img('oakridge-pipeline', 1600, 799, 'Oakridge pipeline with test leads in each stage', 'Test leads moving through the pipeline on their own.'),
+      img('or01-intake-workflow', 4784, 6658, 'OR 01 New Lead Intake workflow canvas', 'OR 01: every action is named, so the execution log reads like plain English.'),
+      img('oakridge-pipeline', 1847, 922, 'Oakridge pipeline with test leads in each stage', 'Test leads moving through the pipeline on their own.'),
       img('review-request-email', 1595, 406, 'Review request email in Gmail', 'The review request after Closed - Won, with the working link.'),
     ],
   },
   {
     id: 'chat-bot',
+    nav: 'Chat bot',
     index: '04',
     area: 'Conversation AI',
     title: 'Ava, a chat bot that books calls and knows when to stop',
@@ -147,6 +153,7 @@ export const MODULES: Module[] = [
   },
   {
     id: 'crestline',
+    nav: 'CRM',
     index: '05',
     area: 'CRM & assignment',
     title: 'Fair lead sharing for a 3-agent brokerage',
@@ -167,6 +174,7 @@ export const MODULES: Module[] = [
   },
   {
     id: 'snapshot',
+    nav: 'Snapshots',
     index: '06',
     area: 'Snapshots',
     title: 'A reusable snapshot, installed and checked',
@@ -186,12 +194,13 @@ export const MODULES: Module[] = [
     ],
     shots: [
       img('snapshot-contents', 970, 786, 'Snapshot details showing 82 assets', 'Crestline Realty CRM v1.0: 82 assets.'),
-      img('snapshot-round-robin-before', 1600, 789, 'Round robin step showing raw user IDs after install', 'Before: the installed round robin only shows user IDs.'),
-      img('snapshot-round-robin-after', 1600, 793, 'Round robin step showing agent names after the fix', 'After: agent names back and split set to Equally.'),
+      img('snapshot-round-robin-before', 1897, 936, 'Round robin step showing raw user IDs after install', 'Before: the installed round robin only shows user IDs.'),
+      img('snapshot-round-robin-after', 1887, 935, 'Round robin step showing agent names after the fix', 'After: agent names back and split set to Equally.'),
     ],
   },
   {
     id: 'ai-qualification',
+    nav: 'AI + Make',
     index: '07',
     area: 'AI + Make',
     title: 'AI lead scoring inside GoHighLevel',
@@ -208,12 +217,13 @@ export const MODULES: Module[] = [
       'A second test with the same phone number overwrote the first contact. Now every test uses a new number',
     ],
     shots: [
-      img('ai-intake-workflow', 1600, 3721, 'Inquiry intake workflow with watchdog', 'Intake: existing clients go to a person, new leads go to Make, and the watchdog catches failures.'),
+      img('ai-intake-workflow', 2088, 4856, 'Inquiry intake workflow with watchdog', 'Intake: existing clients go to a person, new leads go to Make, and the watchdog catches failures.'),
       img('ai-hot-lead-contact', 1570, 885, 'Contact with AI score 100 and a call task', 'A hot lead: score 100, summary, next step and a call task.'),
     ],
   },
   {
     id: 'troubleshooting',
+    nav: 'Troubleshooting',
     index: '08',
     area: 'Troubleshooting',
     title: 'Finding why a workflow did nothing',
@@ -227,7 +237,7 @@ export const MODULES: Module[] = [
       'A hot-lead condition that never matched',
     ],
     fixed: ['My checklist: Is it published? Is the trigger right? Did the contact enter? What does the execution log show? Is re-entry allowed? Does the contact have the data the workflow needs?'],
-    shots: [img('troubleshoot-wrong-trigger', 1600, 783, 'Workflow trigger set to the wrong form', 'The cause: the trigger listened to the Booking Form, not the Consultation Request form.')],
+    shots: [img('troubleshoot-wrong-trigger', 1902, 931, 'Workflow trigger set to the wrong form', 'The cause: the trigger listened to the Booking Form, not the Consultation Request form.')],
   },
 ]
 

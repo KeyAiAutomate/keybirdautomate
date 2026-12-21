@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, CheckCircle, Flask, Info, Lightbulb, MagnifyingGlassPlus, PlayCircle, Wrench } from '@/components/slab'
 import Lightbox from '@/components/Lightbox'
@@ -16,7 +16,49 @@ import { LESSONS, MODULES, SHOWCASE_HERO, SHOWCASE_LIMIT, SHOWCASE_STATS, SHOWCA
 /** Every screenshot on the page, in order, so the lightbox can step through all of them. */
 const ALL_SHOTS: Shot[] = [SHOWCASE_HERO, ...MODULES.flatMap((m) => m.shots)]
 
+/**
+ * Which module is being read: the last one whose top has passed a line a
+ * third of the way down the screen. Null above the first module.
+ */
+function useActiveSection(ids: string[]) {
+  const [active, setActive] = useState<string | null>(null)
+  useEffect(() => {
+    const els = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el)
+    const visible = new Set<string>()
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) visible.add(e.target.id)
+          else visible.delete(e.target.id)
+        }
+        // The band is a thin line near the top; the first module in it wins.
+        const first = ids.find((id) => visible.has(id))
+        if (first) setActive(first)
+        else if (els[0] && els[0].getBoundingClientRect().top > window.innerHeight * 0.33) setActive(null)
+      },
+      { rootMargin: '-33% 0px -66% 0px' },
+    )
+    els.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [ids])
+  return active
+}
+
+const SECTION_IDS = MODULES.map((m) => `sc-${m.id}`)
+
 export default function ShowcaseGrid() {
+  const active = useActiveSection(SECTION_IDS)
+  const navRef = useRef<HTMLElement>(null)
+
+  // On phones the bar scrolls sideways: keep the highlighted link in view.
+  useEffect(() => {
+    const nav = navRef.current
+    const link = active ? nav?.querySelector<HTMLElement>(`[href="#${active}"]`) : null
+    if (!nav || !link) return
+    const left = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2
+    nav.scrollTo({ left, behavior: 'smooth' })
+  }, [active])
+
   const [open, setOpen] = useState<number | null>(null)
   const triggerRef = useRef<HTMLElement | null>(null)
   const close = useCallback(() => {
@@ -93,12 +135,17 @@ export default function ShowcaseGrid() {
         ))}
       </ul>
 
-      {/* ---------- Jump links ---------- */}
-      <nav className="sc-index" aria-label="Sections on this page">
+      {/* ---------- Sticky section bar: highlights the section being read ---------- */}
+      <nav ref={navRef} className="sc-index" aria-label="Sections on this page">
         {MODULES.map((m) => (
-          <a key={m.id} href={`#sc-${m.id}`} className="sc-index__link">
+          <a
+            key={m.id}
+            href={`#sc-${m.id}`}
+            className={`sc-index__link${active === `sc-${m.id}` ? ' is-active' : ''}`}
+            aria-current={active === `sc-${m.id}` ? 'location' : undefined}
+          >
             <span aria-hidden="true">{m.index}</span>
-            {m.area}
+            {m.nav}
           </a>
         ))}
       </nav>
