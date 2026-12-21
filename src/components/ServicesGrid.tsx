@@ -191,7 +191,7 @@ export default function ServicesGrid() {
           Stop losing leads to slow replies and busywork.
         </h1>
         <p className="pgrid__lede">
-          I build GoHighLevel systems for real estate teams and service businesses that reply in seconds, score every lead and follow up until they book, so your agents spend their time on calls, not admin. Every service below links to a working build you can open.
+          I build GoHighLevel systems for real estate teams that reply in seconds, score every lead and follow up until they book, so your agents spend their time on calls, not admin. Also building for agencies, consultants and event organizers. Every service below links to a working build you can open.
         </p>
         <div className="sgrid__head-actions">
           <Link to="/contact" className="sgrid__btn sgrid__btn--primary">

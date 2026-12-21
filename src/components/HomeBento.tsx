@@ -223,7 +223,7 @@ export default function HomeBento() {
 
       {/* Services: the five offers as a compact index. */}
       <Link to="/services" className="bento__card bento__card--services">
-        <CardHead Icon={Stack} title="Services" desc="GoHighLevel automations for real estate teams and service businesses." />
+        <CardHead Icon={Stack} title="Services" desc="GoHighLevel automations for real estate teams. Also agencies, consultants and event organizers." />
         <ul className="bento__media bento__offers" role="list">
           {OFFERS.map(({ Icon, title, note }, i) => (
             <li key={title} className="bento__offer" style={{ '--i': i } as React.CSSProperties}>

@@ -60,7 +60,7 @@ export const profile: Profile = {
   name: 'Keybird N. Evasco',
   firstName: 'Keybird',
   handle: 'keformywork@gmail.com',
-  role: 'GoHighLevel Automation Specialist',
+  role: 'GoHighLevel Automation Specialist for Real Estate Teams',
   avatarSrc: '/images/profile/profile-avatar.png',
   verifiedLabel: 'Certified: Marketing Automation Foundations, Simplilearn',
   email: 'keformywork@gmail.com',
@@ -75,7 +75,7 @@ export const profile: Profile = {
   // Keep it short: two halves, 5-8 words total.
   displayName: { line1: 'Every lead answered.', line2: 'In seconds.' },
   hero: {
-    body: 'I build GoHighLevel systems for real estate teams and service businesses: instant replies, AI lead scoring and follow-up that runs until the lead books a call.',
+    body: 'I build GoHighLevel systems for real estate teams: instant replies, AI lead scoring and follow-up that runs until the lead books a call. Also building for agencies, consultants and event organizers.',
     portraitSrc: '/images/profile/profile.png',
     portraitAlt: 'Portrait of Keybird N. Evasco',
   },

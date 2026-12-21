@@ -133,7 +133,7 @@ export default function AboutGrid() {
           {`Hi, I’m ${profile.firstName}.`}
         </h1>
         <p className="pgrid__lede">
-          I’m a GoHighLevel automation specialist for real estate teams and service businesses. I build the systems that answer, score and follow up on every lead, so nobody on your team has to remember to.
+          I’m a GoHighLevel automation specialist for real estate teams. I build the systems that answer, score and follow up on every lead, so nobody on your team has to remember to. Also building for agencies, consultants and event organizers.
         </p>
       </header>
 
@@ -145,7 +145,7 @@ export default function AboutGrid() {
           </p>
 
           <p className="agrid__note">
-            <strong>Keybird Evasco</strong> — GoHighLevel Automation Specialist
+            <strong>Keybird Evasco</strong> — GoHighLevel Automation Specialist for Real Estate Teams
             <br />
             I spent 2 years supporting businesses with their day-to-day operations. That’s
             why I build automations around

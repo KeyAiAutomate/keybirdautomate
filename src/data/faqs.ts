@@ -15,7 +15,7 @@ export type QA = { q: string; a: string }
 export const FAQS: QA[] = [
   {
     q: 'What can you help me with?',
-    a: `I build GoHighLevel systems for real estate teams and service businesses:
+    a: `I build GoHighLevel systems for real estate teams, and also for agencies, consultants and event organizers:
 
 - **Instant replies** to every new inquiry, even at night and on weekends
 - **AI lead scoring** that puts ready buyers and sellers in front of an agent first
