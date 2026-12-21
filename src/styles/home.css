@@ -52,6 +52,11 @@
 @media (min-width: 1100px) {
   .home__line { white-space: nowrap; }
 }
+/* Just above the breakpoint the panel is at its narrowest next to the rail:
+   at 3.5vw the one-line headline pushed the CTA ~11px past the edge. */
+@media (min-width: 1100px) and (max-width: 1199px) {
+  .home__title { font-size: 3.1vw; }
+}
 
 .home__cta {
   display: inline-flex;

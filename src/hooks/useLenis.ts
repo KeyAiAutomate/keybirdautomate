@@ -42,120 +42,135 @@ export function resetScroll() {
  * ~80KB of scroll-engine JS is code-split out and NEVER fetched on touch
  * devices, which use native momentum scroll instead.
  */
+type Mode = 'none' | 'document' | 'panel'
+
 export function useLenis() {
   useEffect(() => {
     if (typeof window === 'undefined') return
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced) return
-
-    // Skip Lenis on mobile / tablet devices. Native momentum scroll on
-    // those is hardware-accelerated and feels better than Lenis-smoothed
-    // scroll fighting touch input. Mid-range Android GPUs burn CPU on
-    // the JS-driven scroll loop, causing the laggy feel.
+    // Which scroll engine fits the window right now:
+    // - 'none': phones/tablets (`(pointer: coarse) and (hover: none)`, which
+    //   still lets touch-screen laptops through), reduced motion, and any
+    //   window under 900px, where native scroll feels direct.
+    // - 'document': 900-1099px, the shell dissolves and the page scrolls.
+    // - 'panel': 1100px and up, `#main-content` is the scroller.
     //
-    // Detection: `(pointer: coarse) and (hover: none)` matches phones +
-    // tablets but excludes touch-screen LAPTOPS (which have a mouse +
-    // touch and benefit from Lenis the same as a desktop). Anchor-click
-    // smooth-scroll is handled by `html { scroll-behavior: smooth }` on
-    // mobile so navigation still glides.
-    const isMobile = window.matchMedia('(pointer: coarse) and (hover: none)').matches
-    // Also skip on any narrow viewport - including a resized desktop window.
-    // Below 900px the horizontal-pin sections are disabled and the page is a
-    // plain vertical stack, where native scroll feels direct. Lenis smoothing
-    // on a narrow window reads as "heavy / takes too much scrolling".
-    const isNarrow = window.innerWidth < 900
-    if (isMobile || isNarrow) return
+    // This is re-checked on every resize. Deciding once at mount left Lenis
+    // bound to the panel after a desktop window was narrowed below 1100px,
+    // where the panel no longer scrolls, and the wheel stopped working.
+    const getMode = (): Mode => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 'none'
+      if (window.matchMedia('(pointer: coarse) and (hover: none)').matches) return 'none'
+      if (window.innerWidth < 900) return 'none'
+      return window.innerWidth >= 1100 && getScroller() ? 'panel' : 'document'
+    }
 
-    let cancelled = false
-    let cleanup = () => {}
+    let mode: Mode = 'none'
+    let generation = 0
+    let teardown = () => {}
 
-    void (async () => {
-      const [{ default: Lenis }, { gsap }, { ScrollTrigger }] = await Promise.all([
-        import('lenis'),
-        import('gsap'),
-        import('gsap/ScrollTrigger'),
-      ])
-      if (cancelled) return
-      gsap.registerPlugin(ScrollTrigger)
-      applyShellScroller(ScrollTrigger)
+    const start = (next: Mode) => {
+      teardown()
+      teardown = () => {}
+      mode = next
+      const gen = ++generation
+      if (next === 'none') return
 
-      // Below 1100px the shell dissolves and the document scrolls again, so
-      // the wrapper is only handed over when the panel is actually the
-      // scroller. Passing a non-scrolling wrapper freezes the page.
-      //
-      // The panel is its own `content` and the limit is read live
-      // (naiveDimensions). The route inside the panel is swapped on every
-      // navigation and may not have mounted yet when this runs (lazy views):
-      // pointing Lenis at the panel's first child froze the wheel on a direct
-      // load and kept the previous page's height after a navigation.
-      const panel = getScroller()
-      const usesPanel = !!panel && window.innerWidth >= 1100
+      void (async () => {
+        const [{ default: Lenis }, { gsap }, { ScrollTrigger }] = await Promise.all([
+          import('lenis'),
+          import('gsap'),
+          import('gsap/ScrollTrigger'),
+        ])
+        // A newer resize (or unmount) replaced this setup while it loaded.
+        if (gen !== generation) return
+        gsap.registerPlugin(ScrollTrigger)
+        applyShellScroller(ScrollTrigger)
 
-      const lenis = new Lenis({
-        ...(usesPanel && panel ? { wrapper: panel, content: panel } : {}),
-        naiveDimensions: true,
-        // Shorter duration + steeper exponential easing makes the wheel feel
-        // responsive instead of heavy. 1.1s read as "the page is sluggish".
-        // 0.9s with a steeper curve still smooths native step jumps but
-        // settles fast enough that input does not feel disconnected.
-        duration: 0.9,
-        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -12 * t)),
-        smoothWheel: true,
-        wheelMultiplier: 1,
-        touchMultiplier: 1.5,
-      })
+        // The panel is its own `content` and the limit is read live
+        // (naiveDimensions). The route inside the panel is swapped on every
+        // navigation and may not have mounted yet when this runs (lazy
+        // views): pointing Lenis at the panel's first child froze the wheel
+        // on a direct load and kept the previous page's height.
+        const panel = getScroller()
 
-      active = lenis
+        const lenis = new Lenis({
+          ...(next === 'panel' && panel ? { wrapper: panel, content: panel } : {}),
+          naiveDimensions: true,
+          // Short duration + steep exponential easing: smooths the wheel's
+          // step jumps but settles fast enough not to feel heavy.
+          duration: 0.9,
+          easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -12 * t)),
+          smoothWheel: true,
+          wheelMultiplier: 1,
+          touchMultiplier: 1.5,
+        })
 
-      // Hand every Lenis scroll update to ScrollTrigger.
-      lenis.on('scroll', ScrollTrigger.update)
+        active = lenis
 
-      // Drive Lenis from GSAP's ticker so RAF stays unified.
-      const tick = (time: number) => {
-        lenis.raf(time * 1000)
-      }
-      gsap.ticker.add(tick)
-      gsap.ticker.lagSmoothing(0)
+        // Hand every Lenis scroll update to ScrollTrigger.
+        lenis.on('scroll', ScrollTrigger.update)
 
-      // Intercept in-page anchor clicks (#about, #works, #contact, etc.)
-      // and smooth-scroll via Lenis instead of letting the browser hard-jump.
-      const NAV_OFFSET = -88 // height of the floating nav pill + breathing room
-      const onAnchorClick = (e: MouseEvent) => {
-        // Honor modifier keys (open in new tab, etc.)
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
-        const link = (e.target as HTMLElement | null)?.closest?.('a[href^="#"]')
-        if (!link) return
-        const href = link.getAttribute('href')
-        if (!href || href === '#') return
-        // Let the skip link route through native focus management.
-        if (href === `#${SCROLLER_ID}`) return
-
-        if (href === '#top') {
-          e.preventDefault()
-          lenis.scrollTo(0, { duration: 1.1 })
-          history.replaceState(null, '', ' ')
-          return
+        // Drive Lenis from GSAP's ticker so RAF stays unified.
+        const tick = (time: number) => {
+          lenis.raf(time * 1000)
         }
-        const target = document.querySelector(href) as HTMLElement | null
-        if (!target) return
-        e.preventDefault()
-        lenis.scrollTo(target, { offset: NAV_OFFSET, duration: 1.1 })
-        history.replaceState(null, '', href)
-      }
-      document.addEventListener('click', onAnchorClick)
+        gsap.ticker.add(tick)
+        gsap.ticker.lagSmoothing(0)
 
-      cleanup = () => {
-        document.removeEventListener('click', onAnchorClick)
-        gsap.ticker.remove(tick)
-        if (active === lenis) active = null
-        lenis.destroy()
-      }
-    })()
+        // Intercept in-page anchor clicks (#about, #works, #contact, etc.)
+        // and smooth-scroll via Lenis instead of letting the browser hard-jump.
+        const NAV_OFFSET = -88 // height of the floating nav pill + breathing room
+        const onAnchorClick = (e: MouseEvent) => {
+          // Honor modifier keys (open in new tab, etc.)
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+          const link = (e.target as HTMLElement | null)?.closest?.('a[href^="#"]')
+          if (!link) return
+          const href = link.getAttribute('href')
+          if (!href || href === '#') return
+          // Let the skip link route through native focus management.
+          if (href === `#${SCROLLER_ID}`) return
+
+          if (href === '#top') {
+            e.preventDefault()
+            lenis.scrollTo(0, { duration: 1.1 })
+            history.replaceState(null, '', ' ')
+            return
+          }
+          const target = document.querySelector(href) as HTMLElement | null
+          if (!target) return
+          e.preventDefault()
+          lenis.scrollTo(target, { offset: NAV_OFFSET, duration: 1.1 })
+          history.replaceState(null, '', href)
+        }
+        document.addEventListener('click', onAnchorClick)
+
+        teardown = () => {
+          document.removeEventListener('click', onAnchorClick)
+          gsap.ticker.remove(tick)
+          if (active === lenis) active = null
+          lenis.destroy()
+        }
+      })()
+    }
+
+    start(getMode())
+
+    let timer = 0
+    const onResize = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => {
+        const next = getMode()
+        if (next !== mode) start(next)
+      }, 150)
+    }
+    window.addEventListener('resize', onResize)
 
     return () => {
-      cancelled = true
-      cleanup()
+      window.removeEventListener('resize', onResize)
+      window.clearTimeout(timer)
+      generation++
+      teardown()
     }
   }, [])
 }
