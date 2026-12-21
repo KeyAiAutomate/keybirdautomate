@@ -13,7 +13,7 @@ import {
 } from '@/components/slab'
 import Lightbox from '@/components/Lightbox'
 import SectionNav, { type SectionNavItem } from '@/components/SectionNav'
-import { caseStudies, findCaseStudy, type CaseStudy } from '@/data/case-studies'
+import { caseStudies, findCaseStudy, shotAspect, type CaseStudy } from '@/data/case-studies'
 
 /**
  * One case study, written for the client reading it: their problem first,
@@ -126,7 +126,13 @@ export default function CaseStudyView() {
             </div>
           </dl>
         </div>
-        <button type="button" className="cs-shot cs-hero__shot" onClick={(e) => show(0, e.currentTarget)} aria-label={`Enlarge: ${c.hero.alt}`}>
+        <button
+          type="button"
+          className="cs-shot cs-hero__shot"
+          style={{ aspectRatio: shotAspect(c.hero, 0.75, 2.4) }}
+          onClick={(e) => show(0, e.currentTarget)}
+          aria-label={`Enlarge: ${c.hero.alt}`}
+        >
           <img src={c.hero.src} alt={c.hero.alt} width={c.hero.w} height={c.hero.h} fetchPriority="high" decoding="async" />
           <span className="cs-shot__zoom" aria-hidden="true">
             <MagnifyingGlassPlus size={16} weight="bold" />
@@ -235,17 +241,15 @@ export default function CaseStudyView() {
         <div className="cs-gallery">
           {c.proof.map((s, i) => (
             <figure key={s.src} className="cs-figure">
-              <button type="button" className="cs-shot" onClick={(e) => show(i + 1, e.currentTarget)} aria-label={`Enlarge: ${s.alt}`}>
-                {/* Tall workflows crop from the top; everything else shows whole. */}
-                <img
-                  src={s.src}
-                  alt={s.alt}
-                  width={s.w}
-                  height={s.h}
-                  loading="lazy"
-                  decoding="async"
-                  className={s.w / s.h < 0.75 ? undefined : 'is-whole'}
-                />
+              <button
+                type="button"
+                className="cs-shot"
+                style={{ aspectRatio: shotAspect(s) }}
+                onClick={(e) => show(i + 1, e.currentTarget)}
+                aria-label={`Enlarge: ${s.alt}`}
+              >
+                {/* Every screenshot shows whole, in a box of its own shape. */}
+                <img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" decoding="async" />
                 <span className="cs-shot__zoom" aria-hidden="true">
                   <MagnifyingGlassPlus size={16} weight="bold" />
                 </span>

@@ -240,8 +240,5 @@
 .sc-col__label svg { color: var(--orange); }
 
 /* A lone screenshot gets more room than a third of the row. */
-.sc-gallery--one { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+.sc-gallery--one { columns: 1; max-width: 760px; }
 
-
-/* The hero is a wide page capture with the chat widget in its corner: show it whole. */
-.sc .cs-hero__shot { aspect-ratio: 1882 / 937; align-self: center; }

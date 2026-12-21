@@ -152,7 +152,9 @@
   transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-med) var(--ease-spring);
 }
 .cs-shot:hover .cs-shot__zoom, .cs-shot:focus-visible .cs-shot__zoom { opacity: 1; transform: none; }
-.cs-hero__shot { aspect-ratio: 4 / 3; border: 1px solid var(--line-strong); }
+.cs-hero__shot { align-self: center; border: 1px solid var(--line-strong); background: #FFFFFF; }
+/* Hero and proof shots show whole: the box takes the image's shape (inline aspect-ratio). */
+.cs-hero__shot img, .cs-figure .cs-shot img { object-fit: contain; object-position: 50% 50%; }
 
 .cs-note {
   display: flex;
@@ -310,10 +312,11 @@
 .cs-ba__row--head > span:last-child { background: rgba(46, 158, 107, 0.06); }
 
 /* ---------- Gallery ---------- */
-.cs-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 16px; }
+/* Masonry columns, so screenshots of different heights stack without gaps. */
+.cs-gallery { columns: 3; column-gap: 16px; }
+.cs-gallery > .cs-figure { break-inside: avoid; margin-bottom: 20px; }
 .cs-figure { display: flex; flex-direction: column; gap: 10px; margin: 0; min-width: 0; }
-.cs-figure .cs-shot { aspect-ratio: 4 / 3; border: 1px solid var(--line-strong); background: #FFFFFF; }
-.cs-figure .cs-shot img.is-whole { object-fit: contain; object-position: 50% 50%; padding: 8px; }
+.cs-figure .cs-shot { border: 1px solid var(--line-strong); background: #FFFFFF; }
 .cs-figure figcaption { font-size: 13.5px; line-height: 1.5; color: var(--muted); }
 
 /* ---------- Section bar ---------- */
@@ -525,11 +528,12 @@
 @media (max-width: 899px) {
   .cs-hero, .cs-split { grid-template-columns: minmax(0, 1fr); }
   .cs-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cs-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cs-gallery { columns: 2; }
 }
 @media (max-width: 599px) {
   .cs { gap: 44px; }
-  .cs-pains, .cs-benefits, .cs-gallery { grid-template-columns: minmax(0, 1fr); }
+  .cs-pains, .cs-benefits { grid-template-columns: minmax(0, 1fr); }
+  .cs-gallery { columns: 1; }
   .cs-stat { padding: 14px; }
   .cs-ba__row { grid-template-columns: minmax(0, 1fr); }
   .cs-ba__row--head { display: none; }

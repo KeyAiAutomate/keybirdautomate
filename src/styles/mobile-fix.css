@@ -76,8 +76,6 @@
   .cs-note { margin-top: -20px !important; }
   .rs-honest { margin-top: 0 !important; }
   .cs-title, .cs-h2 { overflow-wrap: break-word; }
-  .cs-hero__shot { aspect-ratio: auto; max-height: 480px; }
-  .cs-hero__shot img { height: auto; }
 
   .a11y__close { min-width: 40px; min-height: 40px; }
 }
@@ -99,10 +97,8 @@
   .agrid__cap-marks { flex-wrap: wrap; }
   .agrid__cap-index { display: none; }
 
-  /* Screenshots at their own shape: no crop, no letterbox. */
-  .cs-figure .cs-shot { aspect-ratio: auto; max-height: 480px; }
-  .cs-figure .cs-shot img,
-  .cs-figure .cs-shot img.is-whole { height: auto; padding: 0; }
+  /* Screenshots keep their own shape here too (inline aspect-ratio, see
+     shotAspect in data/case-studies.ts), so none is cut off. */
 }
 
 /* Largest text on a phone: side-by-side pairs stack. */

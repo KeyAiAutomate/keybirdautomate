@@ -19,6 +19,13 @@ export type Shot = {
   h: number
 }
 
+/**
+ * The box a screenshot is shown in: its own shape, so nothing is cut off.
+ * Very tall or very wide shots are held to a sensible box and shown whole
+ * inside it (object-fit: contain); the lightbox shows them full size.
+ */
+export const shotAspect = (s: Shot, min = 0.5, max = 3) => `${Math.min(max, Math.max(min, s.w / s.h))}`
+
 export type CaseStudy = {
   slug: string
   /** Filter bucket on the Projects page. */
