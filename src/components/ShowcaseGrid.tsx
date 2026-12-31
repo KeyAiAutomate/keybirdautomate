@@ -197,7 +197,7 @@ export default function ShowcaseGrid() {
           <p>Book a free call. We will look at how leads come in today, and I will show you which part to automate first.</p>
         </div>
         <div className="cs-cta__actions">
-          <Link to="/contact" className="cs-btn cs-btn--primary">
+          <Link to="/book" className="cs-btn cs-btn--primary">
             Book a free call
             <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
           </Link>

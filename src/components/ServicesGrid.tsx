@@ -194,7 +194,7 @@ export default function ServicesGrid() {
           I build GoHighLevel systems for real estate teams that reply in seconds, score every lead and follow up until they book, so your agents spend their time on calls, not admin. Also building for agencies, consultants and event organizers. Every service below links to a working build you can open.
         </p>
         <div className="sgrid__head-actions">
-          <Link to="/contact" className="sgrid__btn sgrid__btn--primary">
+          <Link to="/book" className="sgrid__btn sgrid__btn--primary">
             <CalendarCheck size={16} weight="duotone" aria-hidden="true" />
             Book a free call
           </Link>
@@ -331,7 +331,7 @@ export default function ServicesGrid() {
             </p>
           </div>
           <div className="sgrid__cta-actions">
-            <Link to="/contact" className="sgrid__btn sgrid__btn--primary">
+            <Link to="/book" className="sgrid__btn sgrid__btn--primary">
               <CalendarCheck size={16} weight="duotone" aria-hidden="true" />
               Book a free call
             </Link>

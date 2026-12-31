@@ -115,7 +115,7 @@ export default function ResultsGrid() {
           <p>Book a free call. I will show you which build fits your biggest leak, and how it would be tested before it goes live.</p>
         </div>
         <div className="cs-cta__actions">
-          <Link to="/contact" className="cs-btn cs-btn--primary">
+          <Link to="/book" className="cs-btn cs-btn--primary">
             <CalendarCheck size={15} weight="duotone" aria-hidden="true" />
             Book a free call
           </Link>

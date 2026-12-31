@@ -1,9 +1,34 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'node:path'
 
+/** Runs api/booking.js during `npm run dev`; on the live site Vercel runs it. */
+const bookingApi: Plugin = {
+  name: 'booking-api',
+  configureServer(server) {
+    server.middlewares.use('/api/booking', async (req, res) => {
+      const chunks: Buffer[] = []
+      for await (const chunk of req) chunks.push(chunk as Buffer)
+      const api = await server.ssrLoadModule('/api/booking.js')
+      const answer: Response =
+        req.method === 'POST'
+          ? await api.POST(
+              new Request(`http://${req.headers.host}/api/booking`, {
+                method: 'POST',
+                headers: { origin: req.headers.origin ?? '' },
+                body: Buffer.concat(chunks).toString(),
+              }),
+            )
+          : await api.GET()
+      res.statusCode = answer.status
+      res.setHeader('Content-Type', 'application/json')
+      res.end(await answer.text())
+    })
+  },
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), bookingApi],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

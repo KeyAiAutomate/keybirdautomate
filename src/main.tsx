@@ -19,6 +19,7 @@ const ResultsGrid = lazy(() => import('@/components/ResultsGrid'))
 const VideosView = lazy(() => import('@/views/VideosView'))
 const AboutGrid = lazy(() => import('@/components/AboutGrid'))
 const ContactGrid = lazy(() => import('@/components/ContactGrid'))
+const BookingGrid = lazy(() => import('@/components/BookingGrid'))
 const Privacy = lazy(() => import('@/components/Privacy'))
 const ToS = lazy(() => import('@/components/ToS'))
 const ThankYou = lazy(() => import('@/components/ThankYou'))
@@ -46,6 +47,7 @@ import './styles/testimonials-grid.css'
 import './styles/about-grid.css'
 import './styles/intro-video.css'
 import './styles/contact-grid.css'
+import './styles/booking.css'
 import './styles/boot.css'
 import './styles/credentials.css'
 import './styles/testimonials.css'
@@ -100,6 +102,7 @@ createRoot(container).render(
           <Route path="/results" element={<ResultsGrid />} />
           <Route path="/videos" element={<VideosView />} />
           <Route path="/about" element={<AboutGrid />} />
+          <Route path="/book" element={<BookingGrid />} />
           <Route path="/contact" element={<ContactGrid />} />
         </Route>
         {/* Standalone pages: their own layout, no rail, document scroll. */}

@@ -112,7 +112,7 @@ export default function ProjectsGrid() {
           {shown.map((c) => (
             <CaseCard key={c.slug} c={c} />
           ))}
-          <Link to="/contact" className="bento__card pcard pcard--cta">
+          <Link to="/book" className="bento__card pcard pcard--cta">
             <span className="pcard__cta-icon" aria-hidden="true">
               <CalendarCheck size={22} weight="duotone" />
             </span>

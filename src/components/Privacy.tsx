@@ -4,12 +4,13 @@ import { profile } from '@/data/profile'
 
 /**
  * Privacy Policy. Written for what this site actually does: the contact form
- * is emailed to my Gmail through Resend (api/contact.js), there is no analytics, and the
+ * is emailed to my Gmail through Resend (api/contact.js), bookings go to my Google
+ * Calendar (api/booking.js, google-booking/), there is no analytics, and the
  * only browser storage is the theme and accessibility settings. If any of
  * that changes (an analytics script, a new form, a booking widget), update
  * the matching section and the date.
  */
-const UPDATED = 'December 21, 2026'
+const UPDATED = 'December 31, 2026'
 
 export default function Privacy() {
   const navigate = useNavigate()
@@ -45,6 +46,10 @@ export default function Privacy() {
               write.
             </li>
             <li>
+              <strong>The booking calendar:</strong> your name, email address, time zone and chosen time, plus your
+              phone number and note if you add them.
+            </li>
+            <li>
               <strong>When you contact me directly</strong> by email, WhatsApp, LinkedIn, Facebook or Slack: what
               you send me there.
             </li>
@@ -62,10 +67,14 @@ export default function Privacy() {
           <h2>Where it goes</h2>
           <ul>
             <li>
-              <strong>Resend:</strong> an email service that delivers contact form messages to my inbox.
+              <strong>Resend:</strong> an email service that delivers contact form messages and booking notices to my inbox.
             </li>
             <li>
               <strong>Gmail (Google):</strong> where your message arrives and where I reply from.
+            </li>
+            <li>
+              <strong>Google Calendar and Meet:</strong> where your booked call is saved, and what sends your
+              invitation and hosts the call.
             </li>
             <li>
               <strong>Vercel:</strong> hosts this website. Like any web host, it keeps short technical logs (such as

@@ -269,7 +269,7 @@ export default function VideosView() {
           <p>Book a free call. I will look at how your leads come in today and show you where automation would help most.</p>
         </div>
         <div className="cs-cta__actions">
-          <Link to="/contact" className="cs-btn cs-btn--primary">
+          <Link to="/book" className="cs-btn cs-btn--primary">
             <CalendarCheck size={15} weight="duotone" aria-hidden="true" />
             Book a free call
           </Link>

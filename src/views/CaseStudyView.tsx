@@ -300,7 +300,7 @@ export default function CaseStudyView() {
           <p>Book a free call. We will look at how leads and admin work today, and I will show you what can run on its own.</p>
         </div>
         <div className="cs-cta__actions">
-          <Link to="/contact" className="cs-btn cs-btn--primary">
+          <Link to="/book" className="cs-btn cs-btn--primary">
             Book a free call
             <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
           </Link>

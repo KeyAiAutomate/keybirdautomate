@@ -4,7 +4,7 @@
  * per-part choreography does not apply to filled two-tone glyphs; the rail
  * keeps its row slide and the icon gets a single lift + tilt instead.
  */
-import { House, FolderOpen, Stack, Briefcase, Star, User, ChatCircle, ChartLineUp, Tag, VideoCamera, type Icon } from '@/components/slab'
+import { House, FolderOpen, Stack, Briefcase, Star, User, ChatCircle, ChartLineUp, Tag, VideoCamera, CalendarCheck, type Icon } from '@/components/slab'
 
 type IconProps = { size?: number }
 
@@ -27,4 +27,5 @@ export const StarIcon = wrap(Star)
 export const ChartIcon = wrap(ChartLineUp)
 export const VideoIcon = wrap(VideoCamera)
 export const UserIcon = wrap(User)
+export const CalendarIcon = wrap(CalendarCheck)
 export const MessageIcon = wrap(ChatCircle)

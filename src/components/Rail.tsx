@@ -14,6 +14,7 @@ import {
   ChartIcon,
   VideoIcon,
   UserIcon,
+  CalendarIcon,
   MessageIcon,
 } from './RailIcons'
 import { getTheme, toggleTheme, type Theme } from '@/lib/theme'
@@ -44,6 +45,7 @@ export const RAIL_LINKS = [
     ? { label: 'Testimonials', to: '/testimonials', Icon: StarIcon }
     : { label: 'Results', to: '/results', Icon: ChartIcon },
   { label: 'About', to: '/about', Icon: UserIcon },
+  { label: 'Book a Call', to: '/book', Icon: CalendarIcon },
   { label: 'FAQs / Contact', to: '/contact', Icon: MessageIcon },
 ] as const
 

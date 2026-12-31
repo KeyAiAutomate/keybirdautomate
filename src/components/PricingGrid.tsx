@@ -260,7 +260,7 @@ export default function PricingGrid() {
             <p>Book a free call. I will look at how your leads come in and tell you which package pays for itself first, even if it is the smallest one.</p>
           </div>
           <div className="sgrid__cta-actions">
-            <Link to="/contact" className="sgrid__btn sgrid__btn--primary">
+            <Link to="/book" className="sgrid__btn sgrid__btn--primary">
               <CalendarCheck size={16} weight="duotone" aria-hidden="true" />
               Book a free call
             </Link>

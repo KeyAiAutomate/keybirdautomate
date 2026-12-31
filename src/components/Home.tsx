@@ -55,7 +55,7 @@ export default function Home() {
                 See pricing <span className="home__cta-from">from {usd(TIERS[0].price)}</span>
               </Link>
               )}
-              <Link className="home__cta" to="/contact">
+              <Link className="home__cta" to="/book">
                 Book a free call
                 <ArrowUpRight size={16} weight="bold" aria-hidden="true" />
               </Link>
