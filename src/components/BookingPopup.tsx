@@ -115,7 +115,7 @@ export default function BookingPopup() {
           <X size={18} weight="bold" aria-hidden="true" />
         </button>
         <div className="bpop__photo">
-          <img src="/images/profile/profile-bust.png" alt="" loading="lazy" />
+          <img src="/images/profile/booking-half.webp" alt="" width={430} height={640} />
         </div>
         <div className="bpop__body">
           <h2 id="bpop-title">Losing leads to slow replies?</h2>

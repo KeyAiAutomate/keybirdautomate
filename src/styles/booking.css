@@ -327,16 +327,21 @@ html:has(.bpop[open]) { overflow: hidden; }
 
 .bpop__card { position: relative; display: grid; grid-template-columns: 230px minmax(0, 1fr); }
 .bpop__photo {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  position: relative;
   min-width: 0;
-  overflow: hidden;
   background:
-    radial-gradient(80% 55% at 50% 72%, rgba(255, 122, 26, 0.75), transparent 72%),
+    radial-gradient(circle closest-side at 50% 52%, rgba(255, 122, 26, 0.75), transparent),
     var(--panel-dark);
 }
-.bpop__photo img { display: block; width: 118%; max-width: none; height: auto; }
+/* The whole half-body photo at any size: it scales to the panel, never crops. */
+.bpop__photo img {
+  position: absolute;
+  inset: 14px 0 0;
+  width: 100%;
+  height: calc(100% - 14px);
+  object-fit: contain;
+  object-position: 50% 100%;
+}
 .bpop__body { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 34px 30px 28px; }
 .bpop__body h2 {
   margin: 0;
@@ -392,8 +397,8 @@ html:has(.bpop[open]) { overflow: hidden; }
     border-radius: 26px 26px 0 0;
   }
   .bpop__card { grid-template-columns: minmax(0, 1fr); }
-  .bpop__photo { height: 138px; align-items: flex-start; }
-  .bpop__photo img { width: 190px; }
+  /* Takes the height the text leaves free, so the buttons stay on screen. */
+  .bpop__photo { height: clamp(130px, calc(100dvh - 448px), 340px); }
   .bpop__close { color: #EDF0F6; background: rgba(255, 255, 255, 0.14); }
   .bpop__body { padding: 20px 20px calc(18px + env(safe-area-inset-bottom, 0px)); }
   .bpop__body h2 { padding-right: 0; font-size: 24px; }
