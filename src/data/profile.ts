@@ -90,7 +90,7 @@ export const profile: Profile = {
   },
   socials: [
     { label: 'Facebook profile', href: 'https://www.facebook.com/profile.php?id=61590681716735', iconPath: '/icons/facebook.svg' },
-    { label: 'LinkedIn profile', href: 'https://www.linkedin.com/in/keybird-evasco-3820602b0/', iconPath: '/icons/linkedin.svg' },
+    { label: 'LinkedIn profile', href: 'https://www.linkedin.com/in/keybird-evasco-378673459/', iconPath: '/icons/linkedin.svg' },
     // wa.me needs the international form: 0951... becomes 63951...
     { label: 'WhatsApp chat', href: 'https://wa.me/639514668141', iconPath: '/icons/whatsapp.svg' },
     { label: 'Slack profile', href: 'https://sunnydaystays.slack.com/team/U09D45SRD1D', iconPath: '/icons/slack.svg' },
