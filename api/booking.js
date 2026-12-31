@@ -2,7 +2,8 @@
 /**
  * /api/booking - the Book a Call page's backend (Vercel Function).
  *
- *   GET   the open slots: { slots: [ISO start, ...], durationMin }
+ *   GET   the open slots: { slots: [ISO start, ...], durationMin, calendarChecked }.
+ *         calendarChecked is false when busy times could not be read.
  *   POST  books one: { start, name, email, phone?, note?, timeZone, website }
  *
  * Bookings go to Google Calendar through a small Apps Script that runs inside
@@ -85,6 +86,7 @@ async function callScript(url, init, timeout = 15_000) {
 
 export async function GET() {
   let slots = scheduleSlots()
+  let calendarChecked = false
   const scriptUrl = process.env.BOOKING_SCRIPT_URL
   if (scriptUrl && slots.length) {
     try {
@@ -94,12 +96,13 @@ export async function GET() {
       const { busy } = await callScript(url)
       if (!Array.isArray(busy)) throw new Error('Apps Script sent no busy list')
       slots = slots.filter((s) => !busy.some(([from, to]) => s < to && s + DURATION_MIN * MIN > from))
+      calendarChecked = true
     } catch (err) {
       // Show the schedule anyway: the script checks again when a slot is booked.
       console.error('booking: could not read the calendar:', err)
     }
   }
-  return json(200, { slots: slots.map((s) => new Date(s).toISOString()), durationMin: DURATION_MIN })
+  return json(200, { slots: slots.map((s) => new Date(s).toISOString()), durationMin: DURATION_MIN, calendarChecked })
 }
 
 /** @typedef {{ start: number, end: number, name: string, email: string, phone: string, note: string, timeZone: string }} Booking */
