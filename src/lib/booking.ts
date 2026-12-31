@@ -89,6 +89,19 @@ export function groupByDay(slots: string[], timeZone: string): Map<string, strin
   return days
 }
 
+/** 8 AM to 10 PM in the visitor's zone: a time people would really take a call. */
+const isWakingHour = (iso: string, timeZone: string) => {
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit' }).format(new Date(iso)))
+  return hour >= 8 && hour < 22
+}
+
+/** One time on each of the next three open days, at a waking hour when there is one. */
+export function nextOpenTimes(slots: string[], timeZone: string): string[] {
+  return [...groupByDay(slots, timeZone).values()]
+    .slice(0, 3)
+    .map((times) => times.find((t) => isWakingHour(t, timeZone)) ?? times[0])
+}
+
 /** The visitor's own "add to calendar" link. */
 export function googleCalendarLink(start: string, durationMin: number, details: string): string {
   const stamp = (t: number) => new Date(t).toISOString().replace(/[-:]|\.\d{3}/g, '')

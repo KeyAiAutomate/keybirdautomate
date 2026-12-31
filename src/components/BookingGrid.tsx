@@ -22,6 +22,7 @@ import {
   googleCalendarLink,
   groupByDay,
   loadSlots,
+  nextOpenTimes,
   readGuest,
   rememberBooked,
   type BookingResult,
@@ -32,8 +33,9 @@ import {
  * BookingGrid - the Book a Call view.
  *
  * The familiar booking-widget order (who and what, a month, the times, your
- * details) built out of keycaps: open days and times are raised keys, the one
- * you pick is pressed in and lit orange, closed days are flat blanks.
+ * details). Open days are tiles that pop up under the cursor and say how many
+ * times are open; the picked one turns orange. Until a day is picked, the times
+ * column offers the next open times, so booking can take one click.
  *
  * The schedule itself lives in api/booking.js.
  */
@@ -41,10 +43,10 @@ import {
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const HOME_ZONE = 'Asia/Manila'
 
-const AGENDA = [
-  'How leads reach you today',
-  'Where replies or admin slip through',
-  'What I would fix first',
+const TAKEAWAYS = [
+  'Where your leads are slipping through',
+  'Which replies and admin work can run on their own',
+  'What I would fix first, and why',
 ]
 
 type Step = 'time' | 'details' | 'done'
@@ -126,6 +128,7 @@ export default function BookingGrid() {
   const blanks = new Date(Date.UTC(y, m - 1, 1)).getUTCDay()
   const monthLength = new Date(Date.UTC(y, m, 0)).getUTCDate()
   const times = (day && days.get(day)) || []
+  const soonest = useMemo(() => nextOpenTimes(data?.slots ?? [], timeZone), [data, timeZone])
 
   const goTo = (next: Step) => {
     setStep(next)
@@ -151,6 +154,15 @@ export default function BookingGrid() {
     setSlot(t)
     // Stacked layout: Next is a long scroll away, so go straight on.
     if (isStacked()) goTo('details')
+  }
+
+  /** A "next open time": the day and time in one click. */
+  const pickSoonest = (t: string) => {
+    const d = dayKey(t, timeZone)
+    setDay(d)
+    setMonth(d.slice(0, 7))
+    setSlot(t)
+    goTo('details')
   }
 
   const changeZone = (zone: string) => {
@@ -209,9 +221,9 @@ export default function BookingGrid() {
     <section className="pgrid bkg" aria-labelledby="book-title">
       <header className="pgrid__head">
         <span className="pgrid__eyebrow">Book a call</span>
-        <h1 className="pgrid__title" id="book-title">Pick a key. Get a call.</h1>
+        <h1 className="pgrid__title" id="book-title">Let’s find where your leads slip away.</h1>
         <p className="pgrid__lede">
-          A free {duration}-minute call about how your leads come in and what to automate first. Open Monday to Saturday.
+          Book a free {duration}-minute call. I’ll look at how your leads come in and tell you what I’d fix first.
         </p>
       </header>
 
@@ -231,9 +243,14 @@ export default function BookingGrid() {
             <li><CalendarCheck size={17} weight="fill" aria-hidden="true" />Monday to Saturday, Philippine time</li>
           </ul>
           <div className="bkg__agenda">
-            <p>What we cover</p>
-            <ul>{AGENDA.map((a) => <li key={a}>{a}</li>)}</ul>
+            <p>What you’ll leave with</p>
+            <ul>{TAKEAWAYS.map((a) => <li key={a}>{a}</li>)}</ul>
           </div>
+          {/* 18/18 AI + 15/15 CRM tests in data/results.ts, as in data/profile.ts. */}
+          <Link className="bkg__proof" to="/results">
+            <strong>33/33</strong>
+            <span>test cases passed on my AI and CRM builds. <u>See the results</u></span>
+          </Link>
           <Link className="bkg__write" to="/contact">
             <EnvelopeSimple size={16} weight="fill" aria-hidden="true" />
             Rather write? Send a message
@@ -263,10 +280,11 @@ export default function BookingGrid() {
                   <div className="bkg__week" aria-hidden="true">
                     {WEEKDAYS.map((w) => <span key={w}>{w}</span>)}
                   </div>
-                  <div className={`bkg__days${data ? '' : ' is-loading'}`} aria-busy={!data && !loadFailed}>
+                  <div key={shownMonth} className={`bkg__days${data ? '' : ' is-loading'}`} aria-busy={!data && !loadFailed}>
                     {Array.from({ length: monthLength }, (_, i) => {
                       const key = `${shownMonth}-${String(i + 1).padStart(2, '0')}`
-                      const open = days.has(key)
+                      const count = days.get(key)?.length ?? 0
+                      const open = count > 0
                       return (
                         <button
                           key={key}
@@ -275,10 +293,11 @@ export default function BookingGrid() {
                           style={i === 0 ? { gridColumnStart: blanks + 1 } : undefined}
                           disabled={!open}
                           aria-pressed={key === day}
-                          aria-label={`${formatDay(key, { weekday: 'long', month: 'long', day: 'numeric' })}${open ? '' : ', not available'}`}
+                          aria-label={`${formatDay(key, { weekday: 'long', month: 'long', day: 'numeric' })}${open ? `, ${count} open ${count === 1 ? 'time' : 'times'}` : ', not available'}`}
                           onClick={() => pickDay(key)}
                         >
                           {i + 1}
+                          {open && <span className="bkg__tip">{count} open {count === 1 ? 'time' : 'times'}</span>}
                         </button>
                       )
                     })}
@@ -286,7 +305,7 @@ export default function BookingGrid() {
                 </div>
 
                 <div className="bkg__times" ref={timesRef}>
-                  <h2>{day ? formatDay(day, { weekday: 'short', month: 'short', day: 'numeric' }) : 'Times'}</h2>
+                  <h2>{day ? formatDay(day, { weekday: 'short', month: 'short', day: 'numeric' }) : 'Next open times'}</h2>
                   {loadFailed ? (
                     <div className="bkg__empty" role="alert">
                       <p>The calendar did not load.</p>
@@ -296,7 +315,7 @@ export default function BookingGrid() {
                     <p className="bkg__empty" role="status">Checking open times…</p>
                   ) : times.length ? (
                     // data-lenis-prevent: the wheel scrolls this list, not the page.
-                    <div className="bkg__slots" data-lenis-prevent>
+                    <div key={day} className="bkg__slots" data-lenis-prevent>
                       {times.map((t) => (
                         <button key={t} type="button" className="bkg__key bkg__slot" aria-pressed={t === slot} onClick={() => pickSlot(t)}>
                           {formatTime(t, timeZone)}
@@ -304,7 +323,18 @@ export default function BookingGrid() {
                       ))}
                     </div>
                   ) : (
-                    <p className="bkg__empty">Choose a day to see the open times.</p>
+                    <div className="bkg__soon">
+                      {soonest.map((t) => (
+                        <button key={t} type="button" className="bkg__key bkg__soon-key" onClick={() => pickSoonest(t)}>
+                          <span>{formatDay(dayKey(t, timeZone), { weekday: 'short', month: 'short', day: 'numeric' })}</span>
+                          {formatTime(t, timeZone)}
+                          <ArrowRight size={16} weight="bold" aria-hidden="true" />
+                        </button>
+                      ))}
+                      <p className="bkg__empty">
+                        {soonest.length ? 'Or choose a day to see all its times.' : 'No open times right now. Please send me a message instead.'}
+                      </p>
+                    </div>
                   )}
                 </div>
               </div>
@@ -319,7 +349,7 @@ export default function BookingGrid() {
                   </select>
                 </label>
                 <button type="button" className="cgrid__submit bkg__next" disabled={!slot} onClick={() => goTo('details')}>
-                  Next
+                  {slot ? `Continue with ${formatTime(slot, timeZone)}` : 'Pick a time'}
                   <ArrowRight size={16} weight="bold" aria-hidden="true" />
                 </button>
               </div>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, X } from '@/components/slab'
-import { dayKey, hasBooked, loadSlots } from '@/lib/booking'
+import { hasBooked, loadSlots, nextOpenTimes } from '@/lib/booking'
 
 /**
  * BookingPopup - invites a visitor to book a call, once per visit.
@@ -31,29 +31,6 @@ function markSeen() {
   }
 }
 
-/** 8 AM to 10 PM where the visitor is: a time people would really take a call. */
-const isWakingHour = (iso: string) => {
-  const hour = new Date(iso).getHours()
-  return hour >= 8 && hour < 22
-}
-
-/** One time on each of the next three open days, at a waking hour when there is one. */
-function pickThree(slots: string[]): string[] {
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
-  const days = new Map<string, string>()
-  for (const slot of slots) {
-    const key = dayKey(slot, zone)
-    const kept = days.get(key)
-    if (!kept) {
-      if (days.size === 3) break
-      days.set(key, slot)
-    } else if (isWakingHour(slot) && !isWakingHour(kept)) {
-      days.set(key, slot)
-    }
-  }
-  return [...days.values()]
-}
-
 const format = (iso: string, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('en-US', options).format(new Date(iso))
 
@@ -68,7 +45,7 @@ export default function BookingPopup() {
     if (quiet || wasSeen() || hasBooked()) return
     const ctl = new AbortController()
     loadSlots(ctl.signal)
-      .then((d) => setTimes(pickThree(d.slots)))
+      .then((d) => setTimes(nextOpenTimes(d.slots, Intl.DateTimeFormat().resolvedOptions().timeZone)))
       .catch(() => {
         // No times to offer: the popup still links to the calendar.
       })
