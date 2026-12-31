@@ -1,18 +1,20 @@
 /**
- * Website bookings -> Google Calendar.
+ * Website bookings -> Google Calendar, and the visit counter with its emails.
  *
  * Runs inside the Google account whose calendar takes the bookings, as a web
- * app that only the website's server (api/booking.js) calls. Opening hours and
+ * app that only the website's server (api/booking.js, api/visit.js) calls. Opening hours and
  * call length live in api/booking.js; this file checks the calendar and writes
  * to it. Setup steps: README.md in this folder.
  */
 var CALENDAR = 'primary';
 var ZONE = 'Asia/Manila';
+var MAX_VISIT_EMAILS = 40; // A day. Visits after that are still counted.
 var MAX_PER_DAY = 20; // Safety stop, so nobody can flood the calendar.
 
 /** Busy times between ?from= and ?to=, as [startMs, endMs] pairs. No event details leave the account. */
 function doGet(e) {
   var p = (e && e.parameter) || {};
+  if (p.total) return reply({ total: visitTotal() });
   if (!p.from || !p.to) return reply({ ok: true });
   return reply({ busy: busyTimes(new Date(p.from), new Date(p.to)) });
 }
@@ -20,6 +22,7 @@ function doGet(e) {
 /** Books one call: { start, end (ms), name, email, phone, note, timeZone }. */
 function doPost(e) {
   var b = JSON.parse(e.postData.contents);
+  if (b.type === 'visit') return reply({ total: countVisit(b) });
   var start = new Date(b.start);
   var end = new Date(b.end);
   var minutes = (end - start) / 60000;
@@ -77,6 +80,57 @@ function doPost(e) {
   }
 }
 
+function visitTotal() {
+  return Number(PropertiesService.getScriptProperties().getProperty('visits') || 0);
+}
+
+/** Counts a visit and emails this account's owner: { visitor, place, device, page, from }. Returns the total. */
+function countVisit(b) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  var total, emails;
+  try {
+    // The same person within 6 hours is one visit.
+    var cache = CacheService.getScriptCache();
+    var key = 'visitor-' + b.visitor;
+    if (cache.get(key)) return visitTotal();
+    cache.put(key, '1', 21600);
+
+    var props = PropertiesService.getScriptProperties();
+    var today = Utilities.formatDate(new Date(), ZONE, 'yyyy-MM-dd');
+    total = visitTotal() + 1;
+    emails = (props.getProperty('visitDay') === today ? Number(props.getProperty('visitEmails')) : 0) + 1;
+    props.setProperties({ visits: String(total), visitDay: today, visitEmails: String(emails) });
+  } finally {
+    lock.releaseLock();
+  }
+
+  if (emails <= MAX_VISIT_EMAILS) {
+    try {
+      MailApp.sendEmail({
+        to: Session.getEffectiveUser().getEmail(),
+        name: 'Portfolio visits',
+        subject: 'Someone visited your portfolio (visit #' + total + ')',
+        body: [
+          'Someone just opened www.keybirdautomates.com',
+          '',
+          'When: ' + Utilities.formatDate(new Date(), ZONE, "EEE, MMM d 'at' h:mm a") + ' (Philippine time)',
+          'Where: ' + b.place + ' (approximate)',
+          'Device: ' + b.device,
+          'First page: ' + b.page,
+          'Came from: ' + b.from,
+          '',
+          'Total visits: ' + total,
+          emails === MAX_VISIT_EMAILS ? '\nThis is the last visit email for today. More visits are still counted.' : '',
+        ].join('\n'),
+      });
+    } catch (err) {
+      console.error('Visit counted, but the email failed: ' + err);
+    }
+  }
+  return total;
+}
+
 function busyTimes(from, to) {
   var busy = [];
   var pageToken;
@@ -113,7 +167,7 @@ function reply(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
-/** Run this once from the editor: it asks for calendar permission and prints this week's busy count. */
+/** Run this once from the editor: it asks for the permissions and prints this week's busy count. */
 function setup() {
   Logger.log('Connected. Busy blocks in the next 7 days: ' + busyTimes(new Date(), new Date(Date.now() + 7 * 864e5)).length);
 }

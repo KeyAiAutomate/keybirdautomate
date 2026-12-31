@@ -4,6 +4,7 @@ import { profile } from '@/data/profile'
 import { FEATURES } from '@/data/features'
 import { HEADLINE_RESULTS } from '@/data/results'
 import ProfileName from './ProfileName'
+import VisitCount from './VisitCount'
 import QuickMenu from './QuickMenu'
 
 /**
@@ -30,6 +31,7 @@ export function HomeProfile() {
           <span>{profile.handle}</span>
           <span>{profile.role}</span>
         </span>
+        <VisitCount />
       </div>
       <QuickMenu className="hprofile__menu" />
     </header>

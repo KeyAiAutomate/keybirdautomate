@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { SealCheck } from '@/components/slab'
 import ProfileName from './ProfileName'
+import VisitCount from './VisitCount'
 import ThemeGlyph from './ThemeGlyph'
 import { FEATURES } from '@/data/features'
 import {
@@ -75,6 +76,7 @@ export default function Rail() {
         <p className="rail__handle">
           {profile.handle}
         </p>
+        <VisitCount />
 
         <div className="rail__actions">
           <ul className="rail__socials" role="list" aria-label="Social profiles">

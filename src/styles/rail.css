@@ -79,13 +79,6 @@
     font-size: 14.5px;
     color: var(--muted);
   }
-  /* live visitor count, the same stat the phone shell shows */
-  .rail__visits {
-    color: var(--muted);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-  }
-  .rail__visits::before { content: ' · '; color: var(--muted); font-weight: 400; }
 
   /* Round-button row: the four social plates plus the theme switch. One row,
      one size, so the rail has a single band of controls instead of two. */
@@ -271,3 +264,18 @@
      the page keeps exactly one navigation surface. */
   .nav { display: none; }
 }
+
+/* The visit counter (VisitCount.tsx), under the email in the rail and in the
+   phone Home header. The height is reserved, so nothing jumps when it loads. */
+.visits {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--navy);
+}
+.visits svg { color: var(--orange); }
