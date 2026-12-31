@@ -4,12 +4,13 @@
    the picked one is pressed in and lit orange; closed days are flat blanks.
    Reuses the Contact form's fields, button and sent state (.cgrid__*).
    ============================================ */
-.bkg {
+.bkg,
+.bpop {
   --key-top: var(--white);
   --key-side: #C9CDD2;
   --key-line: rgba(11, 30, 63, 0.16);
 }
-[data-theme='dark'] .bkg {
+[data-theme='dark'] :is(.bkg, .bpop) {
   --key-top: #1A2538;
   --key-side: #03060D;
   --key-line: rgba(255, 255, 255, 0.13);
@@ -294,4 +295,108 @@
   /* The calendar is the point of the page: it comes before the host card. */
   .bkg__panel { order: -1; min-height: 0; }
   .bkg__zone select { max-width: 100%; }
+}
+
+/* ============================================
+   BOOKING POPUP (BookingPopup.tsx)
+   A native <dialog>: photo on the dark plate, the offer beside it, the next
+   open times as keycaps. On phones it is a sheet at the bottom of the screen.
+   ============================================ */
+html:has(.bpop[open]) { overflow: hidden; }
+.bpop {
+  width: min(720px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--navy);
+  background: var(--paper);
+  border: 0;
+  border-radius: 26px;
+  box-shadow: var(--shadow-card);
+}
+.bpop:focus { outline: none; }
+.bpop::backdrop { background: rgba(6, 12, 26, 0.62); }
+.bpop[open] { animation: bpop-in 420ms var(--ease-out); }
+.bpop[open]::backdrop { animation: bpop-fade 260ms var(--ease-out); }
+@keyframes bpop-in { from { opacity: 0; transform: translateY(22px) scale(0.97); } }
+@keyframes bpop-fade { from { opacity: 0; } }
+:root[data-a11y-motion='true'] :is(.bpop, .bpop::backdrop) { animation: none; }
+
+.bpop__card { position: relative; display: grid; grid-template-columns: 230px minmax(0, 1fr); }
+.bpop__photo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(80% 55% at 50% 72%, rgba(255, 122, 26, 0.75), transparent 72%),
+    var(--panel-dark);
+}
+.bpop__photo img { display: block; width: 118%; max-width: none; height: auto; }
+.bpop__body { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 34px 30px 28px; }
+.bpop__body h2 {
+  margin: 0;
+  padding-right: 34px;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--navy);
+}
+.bpop__body p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.bpop__body .bpop__label { margin-top: 4px; font-size: 13.5px; font-weight: 700; color: var(--navy); }
+.bpop__times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-bottom: 4px; }
+.bpop__time { gap: 1px; align-content: center; min-height: 62px; padding: 6px 4px; font-size: 15px; font-weight: 700; }
+.bpop__time span { font-size: 12px; font-weight: 500; color: var(--muted); }
+.bpop__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 6px; }
+.bpop__actions .cgrid__submit { min-height: 46px; padding-inline: 20px; }
+.bpop__later {
+  min-height: 44px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.bpop__later:hover { color: var(--navy); }
+.bpop__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--navy);
+  background: var(--tint);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.bpop__close:hover { background: var(--tint-strong); }
+.bpop :is(.bkg__key, .bpop__close, .bpop__later):focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+
+@media (max-width: 639px) {
+  .bpop {
+    width: 100%;
+    max-height: calc(100dvh - 48px);
+    margin: auto 0 0;
+    border-radius: 26px 26px 0 0;
+  }
+  .bpop__card { grid-template-columns: minmax(0, 1fr); }
+  .bpop__photo { height: 138px; align-items: flex-start; }
+  .bpop__photo img { width: 190px; }
+  .bpop__close { color: #EDF0F6; background: rgba(255, 255, 255, 0.14); }
+  .bpop__body { padding: 20px 20px calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .bpop__body h2 { padding-right: 0; font-size: 24px; }
+  .bpop__actions .cgrid__submit { flex: 1 1 100%; justify-content: center; }
+  .bpop__later { flex: 1 1 100%; }
 }

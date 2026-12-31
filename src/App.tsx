@@ -17,6 +17,7 @@ import { getPerfTier, watchFrameHealth, PERF_TIER_EVENT } from '@/lib/perf'
 // handles the visual baseline. PageSpeed showed Three.js had 76.6 KiB
 // of unused JS; not loading it at all on mobile is the cleaner fix.
 const HeroCanvas = lazy(() => import('@/components/HeroCanvasV2'))
+const BookingPopup = lazy(() => import('@/components/BookingPopup'))
 
 /**
  * The shell. It owns everything that outlives a route change: the contour
@@ -118,6 +119,9 @@ export default function App() {
       </div>
       {phone && <TabBar />}
       <AccessMenu />
+      <Suspense fallback={null}>
+        <BookingPopup />
+      </Suspense>
     </>
   )
 }

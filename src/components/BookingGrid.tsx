@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import {
   ArrowLeft,
   ArrowRight,
@@ -23,6 +23,7 @@ import {
   groupByDay,
   loadSlots,
   readGuest,
+  rememberBooked,
   type BookingResult,
   type Slots,
 } from '@/lib/booking'
@@ -72,6 +73,9 @@ const formatTime = (iso: string, timeZone: string) =>
   new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit' }).format(new Date(iso))
 
 export default function BookingGrid() {
+  // A time picked in the popup (BookingPopup.tsx) arrives as router state.
+  const { state } = useLocation()
+  const wanted = useRef<string | undefined>(state?.slot)
   const [data, setData] = useState<Slots | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
   const [timeZone, setTimeZone] = useState(localZone)
@@ -88,7 +92,17 @@ export default function BookingGrid() {
   const load = useCallback((signal?: AbortSignal) => {
     setLoadFailed(false)
     return loadSlots(signal)
-      .then(setData)
+      .then((loaded) => {
+        setData(loaded)
+        const slot = wanted.current
+        wanted.current = undefined
+        if (!slot || !loaded.slots.includes(slot)) return
+        const d = dayKey(slot, localZone())
+        setDay(d)
+        setMonth(d.slice(0, 7))
+        setSlot(slot)
+        setStep('details')
+      })
       .catch(() => {
         if (!signal?.aborted) setLoadFailed(true)
       })
@@ -159,6 +173,7 @@ export default function BookingGrid() {
     setError('')
     try {
       setResult(await book(slot, timeZone, guest))
+      rememberBooked()
       goTo('done')
     } catch (err) {
       if (err instanceof BookingError && err.slotGone) {

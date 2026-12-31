@@ -53,6 +53,25 @@ export async function book(start: string, timeZone: string, guest: Guest): Promi
   return body
 }
 
+const BOOKED_KEY = 'kv-booked'
+
+/** Remembers in this browser that a call was booked, so the popup stops asking. */
+export function rememberBooked() {
+  try {
+    localStorage.setItem(BOOKED_KEY, '1')
+  } catch {
+    /* private mode: the popup may show again */
+  }
+}
+
+export function hasBooked(): boolean {
+  try {
+    return localStorage.getItem(BOOKED_KEY) !== null
+  } catch {
+    return false
+  }
+}
+
 /** 'YYYY-MM-DD' of an instant in a time zone. */
 export function dayKey(iso: string | number | Date, timeZone: string): string {
   // en-CA formats dates as YYYY-MM-DD.

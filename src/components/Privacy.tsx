@@ -6,7 +6,7 @@ import { profile } from '@/data/profile'
  * Privacy Policy. Written for what this site actually does: the contact form
  * is emailed to my Gmail through Resend (api/contact.js), bookings go to my Google
  * Calendar (api/booking.js, google-booking/), there is no analytics, and the
- * only browser storage is the theme and accessibility settings. If any of
+ * only browser storage is the theme, accessibility and booking pop-up flags. If any of
  * that changes (an analytics script, a new form, a booking widget), update
  * the matching section and the date.
  */
@@ -60,8 +60,8 @@ export default function Privacy() {
           </ul>
           <p>
             This site has <strong>no analytics, no advertising trackers and no tracking cookies</strong>. Your theme
-            choice (light or dark) and accessibility settings are saved in your own browser so they stay the same
-            next visit. They are never sent to me.
+            choice (light or dark), accessibility settings, and whether you have seen the booking pop-up or booked a
+            call are saved in your own browser. They are never sent to me.
           </p>
 
           <h2>Where it goes</h2>
